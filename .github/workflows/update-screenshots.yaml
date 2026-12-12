@@ -6,10 +6,7 @@ name: Update design screenshots
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  # To start the Design system workflow on the new commit (see the last step)
-  actions: write
+permissions: {}
 
 # Two runs on one branch would race to push
 concurrency:
@@ -22,6 +19,10 @@ jobs:
     # to, and on main it would skip review
     if: github.ref_type == 'branch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # To start the Design system workflow on the new commit (see the last step)
+      actions: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4

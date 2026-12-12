@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Read-only by default: checking out the code is all this workflow needs
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

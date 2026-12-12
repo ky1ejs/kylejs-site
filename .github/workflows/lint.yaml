@@ -6,6 +6,10 @@ on:
   push:
     branches: [ main ]
 
+# Read-only by default: checking out the code is all this workflow needs
+permissions:
+  contents: read
+
 jobs:
   eslint:
     runs-on: ubuntu-latest
