@@ -50,14 +50,10 @@ describe("card art", () => {
     headshot: "src/assets/missing.jpg",
   };
 
-  it("renders stats and columns in place of the headshot", async () => {
+  it("renders stats and steps in place of the headshot", async () => {
     for (const art of [
       { kind: "stats", stats: [{ value: "154", label: "pull requests" }] },
-      {
-        kind: "columns",
-        columns: [{ title: "Plan", items: ["Goal definition"] }],
-        base: ["Decisions"],
-      },
+      { kind: "steps", steps: ["Plan", "Run"], caption: "Two stages" },
     ] as const) {
       const jpeg = await renderOgCard(
         { eyebrow: "Writing", title, art: structuredClone(art) as never },
@@ -83,7 +79,7 @@ describe("card art", () => {
       "A title that runs on to well past fifty characters long",
     );
     expect(titleSize(long)).toBe(72);
-    expect(titleSize(long, { kind: "columns", columns: [] })).toBe(46);
-    expect(titleSize(title, { kind: "columns", columns: [] })).toBe(72);
+    expect(titleSize(long, { kind: "steps", steps: [] })).toBe(46);
+    expect(titleSize(title, { kind: "steps", steps: [] })).toBe(72);
   });
 });

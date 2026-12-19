@@ -25,17 +25,9 @@ const blog = defineCollection({
             .max(3),
         }),
         z.object({
-          kind: z.literal("columns"),
-          columns: z
-            .array(
-              z.object({
-                title: z.string(),
-                items: z.array(z.string()).min(1).max(3),
-              }),
-            )
-            .min(1)
-            .max(3),
-          base: z.array(z.string()).max(4).optional(),
+          kind: z.literal("steps"),
+          steps: z.array(z.string()).min(1).max(3),
+          caption: z.string().optional(),
         }),
       ])
       .optional(),

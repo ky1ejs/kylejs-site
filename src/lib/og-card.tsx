@@ -18,7 +18,7 @@ const MARK_SIZE = 72;
 // The headshot is the card's focal point, still a face at 300px wide
 const FACE_SIZE = 200;
 // Width of a post's own art, which takes the headshot's place
-const ART_WIDTH = { stats: 380, columns: 560 } as const;
+const ART_WIDTH = { stats: 400, steps: 420 } as const;
 
 /**
  * One piece of a card title: a word, or words that stay together. `struck`
@@ -31,16 +31,13 @@ export interface TitleWord {
 
 /**
  * A post's own picture for its card, drawn in place of the headshot from the
- * post's `shareArt` frontmatter: a few big numbers, or labelled boxes in
- * columns (with an optional strip of labels under them).
+ * post's `shareArt` frontmatter: a few big numbers, or a few numbered steps
+ * under a caption. Both are sized to read when a chat app shows the card
+ * 300px wide.
  */
 export type CardArt =
   | { kind: "stats"; stats: { value: string; label: string }[] }
-  | {
-      kind: "columns";
-      columns: { title: string; items: string[] }[];
-      base?: string[];
-    };
+  | { kind: "steps"; steps: string[]; caption?: string };
 
 export interface OgCard {
   /** Small label above the title, e.g. "Writing". */
@@ -67,10 +64,7 @@ const COVERED = /^[\u0020-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF]*$/u;
 function artText(art: CardArt | undefined): string[] {
   if (!art) return [];
   if (art.kind === "stats") return art.stats.flatMap((s) => [s.value, s.label]);
-  return [
-    ...art.columns.flatMap((c) => [c.title, ...c.items]),
-    ...(art.base ?? []),
-  ];
+  return [...art.steps, ...(art.caption ? [art.caption] : [])];
 }
 
 export function assertCovered(card: OgCard): void {
@@ -129,7 +123,7 @@ const TITLE_SIZES: Record<CardArt["kind"] | "headshot", [number, number][]> = {
     [64, 58],
     [Infinity, 46],
   ],
-  columns: [
+  steps: [
     [32, 72],
     [48, 58],
     [Infinity, 46],
@@ -191,7 +185,7 @@ function StatsArt({ stats }: { stats: { value: string; label: string }[] }) {
             style={{
               marginTop: 8,
               fontFamily: "JetBrains Mono",
-              fontSize: 22,
+              fontSize: 26,
               color: colors.ink2,
             }}
           >
@@ -203,98 +197,57 @@ function StatsArt({ stats }: { stats: { value: string; label: string }[] }) {
   );
 }
 
-/** Columns of numbered boxes under a title each, over an optional strip. */
-function ColumnsArt({
-  columns,
-  base,
-}: {
-  columns: { title: string; items: string[] }[];
-  base?: string[];
-}) {
-  let n = 0;
+/** A few numbered steps, one large box each, under an optional caption. */
+function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
   return (
     <div
       style={{
-        width: ART_WIDTH.columns,
+        width: ART_WIDTH.steps,
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
-        gap: 12,
+        gap: 14,
       }}
     >
-      <div style={{ display: "flex", gap: 12 }}>
-        {columns.map((column) => (
-          <div
-            key={column.title}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            <span style={{ fontSize: 20, color: colors.accentText }}>
-              {column.title}
-            </span>
-            {column.items.map((item) => {
-              n += 1;
-              return (
-                <div
-                  key={item}
-                  style={{
-                    display: "flex",
-                    gap: 8,
-                    padding: "10px 12px",
-                    border: `2px solid ${colors.rule}`,
-                    borderRadius: 10,
-                    backgroundColor: colors.surface,
-                    fontSize: 15,
-                    lineHeight: 1.25,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: "JetBrains Mono",
-                      color: colors.muted,
-                    }}
-                  >
-                    {n}
-                  </span>
-                  <span style={{ flex: 1 }}>{item}</span>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      {base?.length ? (
-        <div
+      {caption ? (
+        <span
           style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 8,
-            padding: 10,
-            borderRadius: 10,
-            backgroundColor: colors.accentSoft,
+            fontFamily: "JetBrains Mono",
+            fontSize: 24,
+            color: colors.ink2,
           }}
         >
-          {base.map((label) => (
-            <span
-              key={label}
-              style={{
-                padding: "6px 12px",
-                borderRadius: 8,
-                backgroundColor: colors.surface,
-                fontSize: 15,
-                color: colors.ink,
-              }}
-            >
-              {label}
-            </span>
-          ))}
-        </div>
+          {caption}
+        </span>
       ) : null}
+      {steps.map((step, i) => (
+        <div
+          key={step}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            padding: "18px 24px",
+            border: `3px solid ${colors.rule}`,
+            borderRadius: 16,
+            backgroundColor: colors.surface,
+            fontSize: 44,
+            lineHeight: 1.1,
+            letterSpacing: -1,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "JetBrains Mono",
+              fontSize: 32,
+              color: colors.accentText,
+            }}
+          >
+            {i + 1}
+          </span>
+          <span>{step}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -396,8 +349,8 @@ export async function renderOgCard(
         </div>
         {card.art?.kind === "stats" ? (
           <StatsArt stats={card.art.stats} />
-        ) : card.art?.kind === "columns" ? (
-          <ColumnsArt columns={card.art.columns} base={card.art.base} />
+        ) : card.art?.kind === "steps" ? (
+          <StepsArt steps={card.art.steps} caption={card.art.caption} />
         ) : (
           <img
             src={face}

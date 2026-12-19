@@ -1,14 +1,14 @@
 ---
-title: "Lessons learned: 10 software factory runs, $4k spent, 154 PRs"
+title: "Ten software factory runs: 154 PRs for $3,930"
 description: Over about four weeks, I let agents build software for me from start to finish. This post covers what those ten runs built, how effective it is, what it costs and what I learned.
 date: 2026-12-19
 areas: [coding]
 shareArt:
   kind: stats
   stats:
-    - { value: "154", label: pull requests merged }
     - { value: "168 hours", label: of loop time }
-    - { value: "$3,930", label: at API list prices }
+    - { value: "45 min", label: median time to merge }
+    - { value: "47 PRs", label: merged in one day }
 ---
 
 Over about four weeks, I let agents build software for me from start to finish. The first time was two chat messages and a 39-hour session on Cut, my app for rating films and TV. Then I wrote an agent loop ([kstack agent-loop](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)). One agent turns a goal into tasks, author agents write the code, and a [cold reviewer](https://github.com/ky1ejs/kstack/tree/main/plugins/cold-review) that never sees the author's reasoning tries to break each pull request. A script merges only what passes review and CI. I ran the loop nine more times, on a Mac app, an iOS mail client and my home server's CI. This post covers what those ten runs built, how effective it is, what it costs and what I learned.

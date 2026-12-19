@@ -4,28 +4,12 @@ description: A software factory is a system of AI agents that takes raw work in 
 date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
-  kind: columns
-  columns:
-    - title: Plan
-      items:
-        - Goal definition
-        - Decomposition into a task graph
-        - Acceptance criteria and evidence
-    - title: Run
-      items:
-        - Orchestration, isolation and ownership
-        - Capped cold review
-        - Guardrails, budget and stop rules
-    - title: Ship and learn
-      items:
-        - Watching main and rollback
-        - Signal intake
-        - Telemetry and retros
-  base:
-    - Decisions
-    - Work tracker
-    - Specs and strategy
-    - Engineering rules
+  kind: steps
+  caption: Nine primitives, three stages
+  steps:
+    - Plan
+    - Run
+    - Ship and learn
 ---
 
 ## What is a software factory?
