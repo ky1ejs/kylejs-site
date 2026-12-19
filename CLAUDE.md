@@ -80,7 +80,8 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - `project-statuses.ts` - Section titles and blurbs when /projects is grouped by status
 - `area-entries.ts` - Groups posts and projects by their `areas` frontmatter for the home page; throws on an unknown area
 - `hast-heading-ids.ts` - Sätteri hast plugin for heading anchor IDs (keeps existing anchors stable; Astro's built-in slugger would change them)
-- `hast-callouts.ts` - GitHub-style callout blockquotes
+- `hast-callouts.ts` - GitHub-style callout blockquotes, plus Obsidian's `[!INFO]` and fold markers: `> [!NOTE]- Title` renders a closed `<details>` callout, `+` an open one
+- `hast-post-links.ts`, `post-titles.ts` - A link to a post with empty text, `[](/posts/<id>)`, gets that post's current title at build time, so cross-links never go stale; an unknown ID fails the build. Write link text to override it
 - `hast-heading-marks.ts` - Wraps each h2's content in `<span class="heading-mark">` for the highlighter style
 - `hast-heading-links.ts` - Adds a copy-link anchor beside each heading with an ID (React components in MDX overrides are never hydrated, so this is done at build time)
 - `hast-footnote-ref-separators.ts` - Comma between adjacent footnote refs
@@ -132,6 +133,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
 - Run `pnpm images:optimize` on new photos before committing: phone photos carry GPS and are 4,000px+, and `pnpm check:source-images` fails CI on either
 - Charts and diagrams go in the post as inline SVG with `role="img"` and an `aria-label`, coloured with `currentColor` and `var(--ks-accent)` so they follow the theme. Put a blank line before the SVG, start it at the beginning of a line, end the `<svg …>` opening tag's line straight after its `>`, and keep blank lines out of it, or Markdown wraps it in a paragraph and smart punctuation rewrites its text (`src/lib/post-svg.test.ts` checks this). Faded labels (any `fill-opacity` below 0.8 on the text or its group) render in `--ks-ink-2` for contrast (`prose.css`), and reading time skips SVG
+- Link to another post as `[](/posts/<id>)` so the link shows its current title (see `hast-post-links.ts`)
 - About page content in `/content/about/`
 
 # Decisions

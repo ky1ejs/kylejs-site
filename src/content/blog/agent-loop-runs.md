@@ -248,7 +248,7 @@ Costs are each session's own total, so run 1 includes writing its report afterwa
 
 ## How the loop works
 
-I wrote up what the loop is made of, and where each piece stands now, in [Software Factory Primitives](/posts/software-factory-primitives). For PR Bar the work tracker was GitHub issues. For Pillar and the homelab it was Orca, a task app I build, where the loop's questions for me became decisions.
+I wrote up what the loop is made of, and where each piece stands now, in [](/posts/software-factory-primitives). For PR Bar the work tracker was GitHub issues. For Pillar and the homelab it was Orca, a task app I build, where the loop's questions for me became decisions.
 
 ## What changed between runs
 

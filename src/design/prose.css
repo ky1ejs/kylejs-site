@@ -88,8 +88,19 @@
     }
   }
 
+  /* A little more air between paragraphs than the site default (0.75rem) */
+  p + p {
+    padding-top: 1rem;
+  }
+
   p + :is(ol, ul) {
     margin-top: 0.5rem;
+  }
+
+  /* Inline SVG charts and diagrams sit apart from the text around them */
+  svg[role="img"] {
+    display: block;
+    margin: 2rem auto;
   }
 
   img {
@@ -160,6 +171,11 @@
 
   td {
     border-bottom: 1px solid var(--ks-rule);
+  }
+
+  /* Column lines between cells, so wide tables read down as well as across */
+  :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--ks-rule);
   }
 
   tr:last-child td {
