@@ -10,4 +10,5 @@ media:
   images:
     - alt: "A 3D-printed headphone stand holding headphones on a windowsill"
       src: ../../assets/areas/3d-printing-1.jpg
+      focus: bottom
 ---
