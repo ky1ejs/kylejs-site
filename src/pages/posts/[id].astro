@@ -10,7 +10,6 @@ import { Pill, PillCollection } from "../../components/Pill";
 import { GitHubRepoCard } from "../../components/GitHubRepoCard";
 import { DownloadFile } from "../../components/DownloadFile";
 import MdxImage from "../../components/MdxImage.astro";
-import meImage from "../../assets/me.jpg";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -30,7 +29,8 @@ const shareImages = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/posts/images/*.{jpeg,jpg,png,webp}",
 );
 
-let shareImage: ImageMetadata = meImage;
+// A post without its own image gets a generated card from Base.astro
+let imagePath: string | undefined;
 if (post.data.shareImage) {
   const filename = post.data.shareImage.split("/").pop();
   const matchKey = Object.keys(shareImages).find((k) => k.endsWith(`/${filename}`));
@@ -39,14 +39,14 @@ if (post.data.shareImage) {
       `[posts/${slug}] shareImage "${post.data.shareImage}" not found in src/assets/posts/images/`,
     );
   }
-  shareImage = (await shareImages[matchKey]()).default;
+  const shareImage = (await shareImages[matchKey]()).default;
+  const optimized = await getImage({
+    src: shareImage,
+    format: "jpg",
+    width: Math.min(shareImage.width, 1200),
+  });
+  imagePath = optimized.src;
 }
-const optimizedShareImage = await getImage({
-  src: shareImage,
-  format: "jpg",
-  width: Math.min(shareImage.width, 1200),
-});
-const imagePath = optimizedShareImage.src;
 ---
 
 <Post

@@ -41,6 +41,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `about.astro` - About page with bio toggle
 - `posts/index.astro` - Blog listing
 - `posts/[id].astro` - Individual blog post (dynamic route)
+- `og/[...page].jpg.ts` - Share cards: a 1200×630 JPEG per page without its own image (`/og/index.jpg`, `/og/posts/<id>.jpg`), rendered at build time by satori and sharp
 
 ### Layouts (`/src/layouts`)
 - `Base.astro` - Root HTML layout with theme script, SEO meta, ViewTransitions
@@ -74,6 +75,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 
 ### Library (`/src/lib`)
 - `reading-time.ts` - Reading time calculation
+- `og.ts`, `og-copy.ts`, `og-card.tsx` - Share cards. `og.ts` lists the pages that get one (section pages, and posts without `shareImage`) and `Base.astro` points `og:image` at it; `og-copy.ts` holds the section cards' text, which `og-copy.test.ts` checks against each page's heading; `og-card.tsx` lays a card out with the design tokens, Lexend and JetBrains Mono (static `@fontsource` WOFF files, since satori can't read WOFF2), a large headshot, and a row of every area's mark in the home page's order, drawn large enough to read when a chat app shows the card 300px wide. A card title with characters outside Latin and Latin Extended fails the build, since the fonts can't draw them
 - `github.ts` - Reads `src/data/github.json`: the status to show, activity sorting, and the "Swift · 61★" meta line (the last commit shows after it as a `RelativeDate`)
 - `project-statuses.ts` - Section titles and blurbs when /projects is grouped by status
 - `area-entries.ts` - Groups posts and projects by their `areas` frontmatter for the home page; throws on an unknown area
@@ -108,7 +110,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Reading time estimation
 - Set anything that depends on the reader (relative dates, theme, viewport) before paint: in CSS, or in an inline script beside the element plus an `astro:before-swap` handler on the incoming document (see `Base.astro`). Dates use the design-system `RelativeDate` ("Posted 3 weeks ago", exact day in `datetime` and the tooltip), which a head script in `Base.astro` (`src/lib/relative-date-script.ts`) rewrites as the parser inserts it. A module script or `astro:after-swap` handler can run after paint, and `pnpm check:layout-shift` fails on the shift
 - Safari Reader drops a `div` whose class or id matches words like `link`, `meta` or `share`, or whose text is under 25 characters. Wrap short blocks in a `p` or a custom element instead
-- OG/Twitter metadata per post
+- OG/Twitter metadata per page. A post's `shareImage` is its preview image; any page without one gets a generated share card (`src/lib/og.ts`). When you change a page heading or the home hero, change its card text in `src/lib/og-copy.ts` (the test fails until you do)
 
 ### ViewTransitions
 - Smooth page transitions via `astro:transitions`
