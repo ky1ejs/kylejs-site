@@ -9,12 +9,14 @@ export const words = (text: string): TitleWord[] =>
 /** The home page hero, as `index.astro` renders it. og-copy.test.ts keeps the two in step. */
 const HERO: TitleWord[] = [
   ...words("I like to build teams and create things, mostly with"),
-  { text: "an", struck: true },
-  { text: "IDE", struck: true },
+  { text: "an IDE", struck: true },
   ...words("agents, a camera or a 3D printer."),
 ];
 
-/** Section pages, keyed by path. Titles match each page's h1 (og-copy.test.ts). */
+/** The role line under the name, as the home page hero shows it (og-copy.test.ts). */
+export const ROLE = "Staff Engineer · Spotify · NYC";
+
+/** Section pages, keyed by path. Each title matches its page's heading (og-copy.test.ts). */
 export const SECTION_CARDS: Record<string, OgCard> = {
   index: { eyebrow: "Personal site", title: HERO },
   posts: {
@@ -25,5 +27,5 @@ export const SECTION_CARDS: Record<string, OgCard> = {
     eyebrow: "Projects",
     title: words("Active, inactive and archived tinkerings of mine."),
   },
-  about: { eyebrow: "About", title: words("About me") },
+  about: { eyebrow: "About", title: words("Hello") },
 };

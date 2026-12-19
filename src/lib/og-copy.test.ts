@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SECTION_CARDS } from "./og-copy";
+import { ROLE, SECTION_CARDS } from "./og-copy";
 
 // The text a page shows, from its .astro source: markup and `{" "}` dropped
 function pageText(file: string): string {
@@ -20,6 +20,17 @@ describe("section share cards", () => {
     ["projects", "src/pages/projects.astro"],
   ])("the %s card says what its page's heading says", (path, file) => {
     expect(pageText(file)).toContain(cardText(path));
+  });
+
+  it("the about card says what the about page's first heading says", () => {
+    const heading = readFileSync("content/about/intro.mdx", "utf8").match(
+      /^# (.+)$/m,
+    )?.[1];
+    expect(cardText("about")).toBe(heading);
+  });
+
+  it("shows the role line the home page shows", () => {
+    expect(readFileSync("src/pages/index.astro", "utf8")).toContain(ROLE);
   });
 
   it("strikes the same words as the home page hero", () => {

@@ -28,10 +28,10 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/jetbrains-mono':
-        specifier: ^5.3.0
+        specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/lexend':
-        specifier: ^5.3.0
+        specifier: ^5.3.1
         version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.3.5

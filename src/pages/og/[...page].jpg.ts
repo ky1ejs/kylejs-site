@@ -1,7 +1,7 @@
 // Builds /og/<page>.jpg, the share card for each page in src/lib/og.ts.
-import type { APIRoute, GetStaticPaths } from "astro";
+import type { APIRoute, GetStaticPaths, ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
-import { renderOgCard, type OgCard } from "../../lib/og-card";
+import { renderOgCard, type CardPhoto, type OgCard } from "../../lib/og-card";
 import { ogPages } from "../../lib/og";
 
 export const getStaticPaths = (async () =>
@@ -10,15 +10,26 @@ export const getStaticPaths = (async () =>
     props: { card },
   }))) satisfies GetStaticPaths;
 
-// The photos of the home page's bands, in their order: the same three on every card
-async function areaPhotos(): Promise<string[]> {
+// Area photos by file, to find a content image's file from its built `src`
+const areaFiles = Object.entries(
+  import.meta.glob<ImageMetadata>("/src/assets/areas/*", {
+    eager: true,
+    import: "default",
+  }),
+);
+
+// The photos of the home page's bands, in their order: the same three on
+// every card, each cropped to keep the part its area's `focus` keeps
+async function areaPhotos(): Promise<CardPhoto[]> {
   const areas = (await getCollection("areas"))
     .filter((a) => a.data.display === "band")
     .sort((a, b) => a.data.order - b.data.order);
   return areas
-    .flatMap((a) => a.data.media.images.map((img) => img.src))
-    .filter((src) => src !== undefined)
-    .map((src) => (src as unknown as { fsPath: string }).fsPath)
+    .flatMap((a) => a.data.media.images)
+    .flatMap(({ src, focus }) => {
+      const file = areaFiles.find(([, meta]) => meta.src === src?.src)?.[0];
+      return file ? [{ path: `.${file}`, focus }] : [];
+    })
     .slice(0, 3);
 }
 
