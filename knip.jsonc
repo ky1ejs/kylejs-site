@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "content/about/*.mdx",
+    "src/design/components/index.ts",
+    "src/design/tokens.ts"
+  ],
+  // Read by src/lib/og-card.tsx through import.meta.resolve, which knip can't follow
+  "ignoreDependencies": ["@fontsource/jetbrains-mono", "@fontsource/lexend"]
+}
