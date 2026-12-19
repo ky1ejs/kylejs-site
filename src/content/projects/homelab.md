@@ -5,5 +5,5 @@ group: workshop
 areas: [coding]
 repo: ky1ejs/homelab
 order: 10
-highlight: 3
+highlight: 4
 ---
