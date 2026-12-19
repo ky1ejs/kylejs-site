@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "lint": "eslint .",
     "check:images": "node scripts/check-images.mjs",
+    "check:source-images": "node scripts/check-source-images.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs",
     "check:layout-shift": "node scripts/check-layout-shift.mjs",
     "check:back-navigation": "node scripts/check-back-navigation.mjs",
     "lint:fix": "pnpm run lint --fix",

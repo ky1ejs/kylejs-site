@@ -10,7 +10,7 @@ shareImage: /posts/images/multi-agent-spec-review.jpg
 ## Introduction
 
 <GitHubRepoCard
-  repo="ky1ejs/claude-plugins"
+  repo="ky1ejs/kstack"
   description="The Claude Code skills described in this post are available as a plug-in in this repo"
 />
 
@@ -140,7 +140,7 @@ The Pragmatic Architect and Simplifier often raise similar points about complexi
 
 I'm also considering adding a Security Reviewer as a dedicated persona rather than relying on the Paranoid Engineer to catch everything security-related.
 
-[The `spec-workflow` plugin I've created and shared on my GitHub](https://github.com/ky1ejs/claude-plugins/tree/main/plugins/spec-workflow) offers a way to provide your own personas, as well as other customization options for the workflow, so you don't have to use my personas and general specification philosophy. 
+[The `spec-workflow` plugin I've created and shared on my GitHub](https://github.com/ky1ejs/kstack/tree/main/plugins/spec-workflow) offers a way to provide your own personas, as well as other customization options for the workflow, so you don't have to use my personas and general specification philosophy. 
 
 ## The Result
 I love using this workflow. Here's what I've noticed after using it on a handful of specs:
@@ -182,7 +182,7 @@ After the spec-writer addressed the feedback, the spec was sent back to a subset
 ## When This is Overkill
 This workflow isn't always the right call, mainly for small, isolated changes and well-trodden territory.
 
-`spec-orchestrator` has logic to skip sub-agent review for small changes, assessing the blast radius and complexity of the change (see [here](https://github.com/ky1ejs/claude-plugins/blob/f00f5804fc3cc519c6bfb35fa7e77137e34effd7/plugins/spec-workflow/skills/spec-orchestrator/SKILL.md#classification)), but you can also just choose not to use it at all for trivial specs.
+`spec-orchestrator` has logic to skip sub-agent review for small changes, assessing the blast radius and complexity of the change (see [here](https://github.com/ky1ejs/kstack/blob/f00f5804fc3cc519c6bfb35fa7e77137e34effd7/plugins/spec-workflow/skills/spec-orchestrator/SKILL.md#classification)), but you can also just choose not to use it at all for trivial specs.
 
 ## Building Upon This Idea
 The abstract idea of this workflow is to codify the process, values and techniques of your team into context for AI to more intelligently assist you and support async work through simulation.
@@ -192,9 +192,9 @@ What in your daily workflow could you codify into a Claude Code skill to make th
 ## Wrap-up
 I would love to hear your thoughts and, even better, your experience using this approach!
 
-You can contact me through the socials on my [home page](https://kylejs.dev) and you can find these skills in my `claude-plugins` repo:
+You can contact me through the socials on my [home page](https://kylejs.dev) and you can find these skills in my `kstack` repo (called `claude-plugins` when I wrote this):
 
 <GitHubRepoCard
-  repo="ky1ejs/claude-plugins"
+  repo="ky1ejs/kstack"
   description="The skills described in this post are available in this repo"
 />

@@ -50,3 +50,30 @@ jobs:
 
       - name: Check back and forward navigation
         run: pnpm check:back-navigation
+
+  # Committed originals: no GPS, at most 2400px and 1.5 MB. A job of its own,
+  # so a flagged photo doesn't hide whether the site builds.
+  # `pnpm images:optimize` fixes what it flags.
+  source-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+          cache-dependency-path: ./pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Check source images
+        run: pnpm check:source-images

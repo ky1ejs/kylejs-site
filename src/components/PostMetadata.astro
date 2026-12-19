@@ -1,9 +1,8 @@
 ---
-import RelativeDateLabel from "./RelativeDateLabel.astro";
 import calculateReadingTime from "../lib/reading-time";
 import { getImage } from "astro:assets";
 import meImage from "../assets/me.jpg";
-import { Byline } from "../design/components";
+import { Byline, RelativeDate } from "../design/components";
 
 interface Props {
   content: string;
@@ -30,6 +29,6 @@ const avatar3x = await getImage({ src: meImage, width: 120, height: 120, format:
   <Fragment slot="meta">
     <span class="whitespace-nowrap">{calculateReadingTime(content)}</span>
     {" "}<span aria-hidden="true">·</span>{" "}
-    <span class="whitespace-nowrap"><RelativeDateLabel date={date} /></span>
+    <span class="whitespace-nowrap"><RelativeDate date={date.toISOString()} prefix="Posted" /></span>
   </Fragment>
 </Byline>
