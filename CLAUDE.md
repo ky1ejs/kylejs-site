@@ -23,7 +23,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `pnpm lint:fix` - Run ESLint with auto-fix
 - `pnpm check:spelling` - Spell check content, components and docs with cspell (US and UK English). Add real words it does not know to `words` in `cspell.config.yaml`
 - `pnpm knip` - Find unused files, dependencies and exports (runs in CI with lint)
-- `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs` - Refresh `src/data/github.json`: each project repo's language, stars, last non-bot commit and commits in 90 days. `.github/workflows/github-data.yaml` runs it nightly and commits changes; the build never calls GitHub. A private `activityRepo` needs the `GH_DATA_TOKEN` secret in CI, or it keeps its last committed values
+- `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs` - Refresh `src/data/github.json`: each project repo's language, stars, last non-bot commit, commits in 90 days, and `usedBy` (the project repos whose dependency graph names it). `.github/workflows/github-data.yaml` runs it nightly and commits changes; the build never calls GitHub. A private `activityRepo` needs the `GH_DATA_TOKEN` secret in CI, or it keeps its last committed values
 - `pnpm check:images` - After a build, fail on images in `public/` or built images over 400 KB
 - `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, or on text a script rewrites after it is painted
 - `pnpm check:back-navigation` - After a build, land on a page, follow a link, then go back and forward in a phone-sized Chromium on a slow network. Fails if a page the reader has already seen shows the loading skeleton
@@ -72,7 +72,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 
 ### Library (`/src/lib`)
 - `reading-time.ts` - Reading time calculation
-- `github.ts` - Reads `src/data/github.json`: the status to show, activity sorting, and the "Swift · 61★ · Mar 2026" meta line
+- `github.ts` - Reads `src/data/github.json`: the status to show, activity sorting, and the "Swift · 61★" meta line (the last commit shows after it as a `RelativeDate`)
 - `project-statuses.ts` - Section titles and blurbs when /projects is grouped by status
 - `area-entries.ts` - Groups posts and projects by their `areas` frontmatter for the home page; throws on an unknown area
 - `hast-heading-ids.ts` - Sätteri hast plugin for heading anchor IDs (keeps existing anchors stable; Astro's built-in slugger would change them)
