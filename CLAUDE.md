@@ -27,7 +27,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `pnpm check:images` - After a build, fail on images in `public/` or built images over 400 KB
 - `pnpm check:source-images` - Fail on a committed image in `src/assets/` with GPS in its EXIF, over 2400px on its long side, or over 1.5 MB. The repo is public, so originals are downloadable as committed; the build strips metadata only from what it serves. CI runs it as its own job in `build.yaml`
 - `pnpm images:optimize [file ...]` - Fix what `check:source-images` flags: turn upright, strip all metadata but the colour profile, resize to 2400px. Run it on new photos before committing them
-- `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, or on text a script rewrites after it is painted
+- `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, on text a script rewrites after it is painted, or on a page wider than the phone's screen
 - `pnpm check:back-navigation` - After a build, land on a page, follow a link, then go back and forward in a phone-sized Chromium on a slow network. Fails if a page the reader has already seen shows the loading skeleton
 - `pnpm test` - Vitest: design token contrast and CSS sync, component markup
 - `pnpm storybook` - Browse the design system at http://localhost:6006
@@ -85,6 +85,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - `hast-heading-marks.ts` - Wraps each h2's content in `<span class="heading-mark">` for the highlighter style
 - `hast-heading-links.ts` - Adds a copy-link anchor beside each heading with an ID (React components in MDX overrides are never hydrated, so this is done at build time)
 - `hast-footnote-ref-separators.ts` - Comma between adjacent footnote refs
+- `hast-table-scroll.ts` - Wraps each table in a focusable `.table-scroll` box (`prose.css`), so a table wider than a phone scrolls sideways on its own instead of the page. On narrow screens a column's `?` tooltip shows pinned to the bottom of the screen
 - `hast-mermaid-blocks.ts` - Mermaid code block → `<Mermaid>` component in MDX (needs `mermaid` in `syntaxHighlight.excludeLangs`)
 
 ### About Content (`/content/about`)

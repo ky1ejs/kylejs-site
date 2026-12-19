@@ -135,10 +135,23 @@
     fill-opacity: 1;
   }
 
-  table {
-    width: 100%;
+  /*
+   * hast-table-scroll wraps each table in this box. A table wider than the
+   * column scrolls sideways inside it, so the page itself never does.
+   */
+  .table-scroll {
     margin-top: 1.75rem;
     margin-bottom: 1.75rem;
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--ks-accent);
+      outline-offset: 4px;
+    }
+  }
+
+  table {
+    width: 100%;
     border-collapse: collapse;
   }
 
@@ -242,6 +255,20 @@
 
     strong {
       color: var(--ks-accent-text);
+    }
+  }
+
+  /*
+   * On a phone a wide table scrolls, so a tooltip as wide as the table could
+   * sit partly off screen. There it shows pinned to the bottom of the screen.
+   */
+  @media (max-width: 40rem) {
+    .ks-tip-text {
+      position: fixed;
+      top: auto;
+      right: 1rem;
+      bottom: 1rem;
+      left: 1rem;
     }
   }
 

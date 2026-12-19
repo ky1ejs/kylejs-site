@@ -2,6 +2,7 @@ import { markdownToHtml } from "satteri";
 import { describe, expect, it } from "vitest";
 import hastCallouts from "./hast-callouts";
 import hastPostLinks from "./hast-post-links";
+import hastTableScroll from "./hast-table-scroll";
 
 const callout = (markdown: string) =>
   markdownToHtml(markdown, { hastPlugins: [hastCallouts] }).html;
@@ -68,5 +69,17 @@ describe("hast-post-links", () => {
 
   it("fails on an empty link to a post that doesn't exist", () => {
     expect(() => postLinks("[](/posts/no-such-post)")).toThrow(/no post has that ID/);
+  });
+});
+
+describe("hast-table-scroll", () => {
+  it("wraps a table in a focusable box that scrolls sideways", () => {
+    const html = markdownToHtml("| a | b |\n| - | - |\n| 1 | 2 |", {
+      hastPlugins: [hastTableScroll],
+    }).html;
+    expect(html).toMatch(
+      /^<div class="table-scroll" tabindex="0" role="region" aria-label="[^"]+"><table>/,
+    );
+    expect(html.trim()).toMatch(/<\/table><\/div>$/);
   });
 });
