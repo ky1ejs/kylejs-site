@@ -222,7 +222,7 @@ function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
       ) : null}
       {steps.map((step, i) => (
         <div
-          key={step}
+          key={i}
           style={{
             display: "flex",
             alignItems: "center",

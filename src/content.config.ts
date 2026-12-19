@@ -26,8 +26,8 @@ const blog = defineCollection({
         }),
         z.object({
           kind: z.literal("steps"),
-          steps: z.array(z.string()).min(1).max(3),
-          caption: z.string().optional(),
+          steps: z.array(z.string().max(16)).min(1).max(3),
+          caption: z.string().max(32).optional(),
         }),
       ])
       .optional(),

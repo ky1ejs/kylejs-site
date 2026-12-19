@@ -8,7 +8,7 @@ shareArt:
   stats:
     - { value: "168 hours", label: of loop time }
     - { value: "45 min", label: median time to merge }
-    - { value: "47 PRs", label: merged in one day }
+    - { value: "47 PRs", label: merged in 24 hours }
 ---
 
 Over about four weeks, I let agents build software for me from start to finish. The first time was two chat messages and a 39-hour session on Cut, my app for rating films and TV. Then I wrote an agent loop ([kstack agent-loop](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)). One agent turns a goal into tasks, author agents write the code, and a [cold reviewer](https://github.com/ky1ejs/kstack/tree/main/plugins/cold-review) that never sees the author's reasoning tries to break each pull request. A script merges only what passes review and CI. I ran the loop nine more times, on a Mac app, an iOS mail client and my home server's CI. This post covers what those ten runs built, how effective it is, what it costs and what I learned.
