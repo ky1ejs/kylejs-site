@@ -16,7 +16,6 @@ chain:
 media:
   layout: side
   images:
-    - alt: "The espresso machine"
-      label: "Photo — the machine"
-      # src: ../../assets/areas/coffee-1.jpg
+    - alt: "A latte with leaf latte art, held in front of my espresso machine"
+      src: ../../assets/areas/coffee-1.jpg
 ---

@@ -8,7 +8,6 @@ why: "A lockdown hobby that got a Bambu X1C involved. Gridfinity everything, Ska
 media:
   layout: stack
   images:
-    - alt: "A 3D print"
-      label: "Photo — a print"
-      # src: ../../assets/areas/3d-printing-1.jpg
+    - alt: "A 3D-printed split keyboard half in my hand"
+      src: ../../assets/areas/3d-printing-1.jpg
 ---
