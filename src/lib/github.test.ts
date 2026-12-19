@@ -63,6 +63,18 @@ describe("statusFor", () => {
     ).toBe("archived");
   });
 
+  it("forces active or parked from the frontmatter, below archived", () => {
+    const all = { "o/busy": recent };
+    expect(statusFor("active", stale, now, all)).toBe("active");
+    expect(
+      statusFor("parked", stats({ ...stale, usedBy: ["o/busy"] }), now, all),
+    ).toBe("parked");
+    expect(statusFor("parked", recent, now, all)).toBe("parked");
+    expect(statusFor("active", stats({ archived: true }), now, all)).toBe(
+      "archived",
+    );
+  });
+
   it("falls back to the frontmatter without GitHub data", () => {
     expect(statusFor(undefined, undefined, now)).toBe("active");
     expect(statusFor("experiment", undefined, now)).toBe("experiment");

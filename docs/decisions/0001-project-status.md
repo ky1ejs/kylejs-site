@@ -15,7 +15,7 @@ The home page and /projects label each project Active, Experiment, In use, Parke
 
 Anything else quiet is Parked. Archived on GitHub, or `status: archived`, wins over everything.
 
-Frontmatter covers what no signal can see: `status: in-use` for a project used without a dependency edge (the macOS bootstrap, run by hand on a new Mac), `experiment` and `archived` as before.
+Frontmatter covers what no signal can see, in both directions: `status: in-use` for a project used without a dependency edge (the macOS bootstrap, run by hand on a new Mac); `active` or `parked` to force that status when the data is wrong (a stale dependency pin, work kept in another repo); `experiment` and `archived` as before. Only archived beats a forced status.
 
 ## Why this signal
 

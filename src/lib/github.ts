@@ -18,7 +18,8 @@ export interface RepoStats {
 const stats: Record<string, RepoStats> = data;
 
 /** A project's frontmatter `status`, which adjusts what GitHub activity says. */
-type StatusOverride = "experiment" | "in-use" | "archived";
+type StatusOverride =
+  "experiment" | "in-use" | "active" | "parked" | "archived";
 
 interface ProjectData {
   status?: StatusOverride;
@@ -51,7 +52,9 @@ function isQuiet(s: RepoStats, now: Date): boolean {
  * - in-use: no commit in six months, but a repo with recent commits depends
  *   on it, or the frontmatter says `in-use`
  * - parked: anything else with no commit in six months
- * A project without GitHub data shows its frontmatter status, else active.
+ * `status: active` or `parked` in the frontmatter wins over the data, below
+ * archived. A project without GitHub data shows its frontmatter status, else
+ * active.
  */
 export function statusFor(
   override: StatusOverride | undefined,
@@ -60,6 +63,7 @@ export function statusFor(
   all: Record<string, RepoStats> = stats,
 ): ProjectStatus {
   if (s?.archived || override === "archived") return "archived";
+  if (override === "active" || override === "parked") return override;
   if (!s) return override ?? "active";
   if (isQuiet(s, now)) {
     const usedByActive = (s.usedBy ?? []).some((repo) => {

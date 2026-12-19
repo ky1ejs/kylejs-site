@@ -5,9 +5,10 @@ import { relativeDateText } from "../design/relative-date";
  * `[data-relative-date]` (rendered by RelativeDate) before the browser paints
  * it:
  * - on a full load, a MutationObserver sees each label as the parser inserts
- *   it. Its callback is a microtask, so it runs before the next render. A text
- *   node added to a label re-applies it, in case the parser split the label
- *   across two chunks of the page.
+ *   it. Its callback is a microtask, so it runs before the next render. If
+ *   the parser splits a label's text across two chunks of the page, it adds
+ *   the rest to the text the script wrote (a new text node, or more data in
+ *   the last one), and the observer applies the label again.
  * - on ClientRouter navigations, an `astro:before-swap` handler rewrites the
  *   incoming document.
  * It is wrapped in a function so a second run declares nothing twice.
@@ -34,9 +35,16 @@ function applyRelativeDatesIn(node) {
 }
 
 const relativeDateObserver = new MutationObserver((records) => {
-  for (const record of records) record.addedNodes.forEach(applyRelativeDatesIn);
+  for (const record of records) {
+    if (record.type === "characterData") applyRelativeDatesIn(record.target);
+    else record.addedNodes.forEach(applyRelativeDatesIn);
+  }
 });
-relativeDateObserver.observe(document.documentElement, { childList: true, subtree: true });
+relativeDateObserver.observe(document.documentElement, {
+  childList: true,
+  characterData: true,
+  subtree: true,
+});
 // Parsing is done; later pages arrive through the before-swap handler
 document.addEventListener("DOMContentLoaded", () => relativeDateObserver.disconnect(), { once: true });
 

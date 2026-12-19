@@ -33,9 +33,13 @@ const projects = defineCollection({
      * `experiment` labels something you're trying out while it has recent commits.
      * `in-use` marks something finished enough to need few commits but still
      * used, so it shows as in use rather than parked when its commits go quiet.
+     * `active` and `parked` force that status whatever the data says, for the
+     * cases it gets wrong (a stale dependency, work kept in another repo).
      * `archived` retires a project whose repo isn't archived on GitHub.
      */
-    status: z.enum(["experiment", "in-use", "archived"]).optional(),
+    status: z
+      .enum(["experiment", "in-use", "active", "parked", "archived"])
+      .optional(),
     /** Lower sorts first within a group. */
     order: z.number().default(50),
     /** Rank in the home page's selected work, 1 first. Omit to leave it off the home page. */
