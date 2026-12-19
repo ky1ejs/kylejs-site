@@ -269,7 +269,7 @@
 }
 
 .ks-byline-name a:hover {
-  color: var(--ks-accent-text);
+  color: var(--ks-link, var(--ks-accent-text));
 }
 
 /* ===== Post list item ===== */
@@ -522,7 +522,7 @@ a.ks-area-card:hover {
 }
 
 a.ks-project-card:hover {
-  border-color: var(--ks-accent-text);
+  border-color: var(--ks-link, var(--ks-accent-text));
 }
 
 a.ks-project-card:focus-visible {
@@ -661,15 +661,17 @@ a.ks-project-card:focus-visible {
 }
 
 /* A resting underline, so links read as links without hover (WCAG 1.4.1) */
+/* An external one's underline takes the external colour (--ks-link-external-cue
+   is set in global.css only on links that leave the site) */
 a.ks-area-item-title {
   text-decoration: underline;
-  text-decoration-color: var(--ks-rule);
+  text-decoration-color: var(--ks-link-external-cue, var(--ks-rule));
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 a.ks-area-item-title:hover {
-  color: var(--ks-accent-text);
+  color: var(--ks-link, var(--ks-accent-text));
   text-decoration-color: currentColor;
 }
 

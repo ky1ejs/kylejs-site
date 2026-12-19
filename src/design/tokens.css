@@ -49,8 +49,8 @@
   --ks-on-soft: #f3e8fc;
   --ks-on-accent: #121318;
   --ks-accent-hover: #e6d1fa;
-  --ks-link-external: #6cc6ea;
-  --ks-link-external-hover: #c4e9f8;
+  --ks-link-external: #a8eaf7;
+  --ks-link-external-hover: #dbf6fc;
 
   --ks-note-fg: #e6d1fa;
   --ks-note-bg: #2a1e3d;
@@ -77,10 +77,8 @@
     --ks-on-soft: #f3e8fc;
     --ks-on-accent: #121318;
     --ks-accent-hover: #e6d1fa;
-    --ks-link-external: #6cc6ea;
-    --ks-link-external-hover: #c4e9f8;
-  --ks-link-external: #6cc6ea;
-  --ks-link-external-hover: #c4e9f8;
+    --ks-link-external: #a8eaf7;
+    --ks-link-external-hover: #dbf6fc;
 
     --ks-note-fg: #e6d1fa;
     --ks-note-bg: #2a1e3d;
