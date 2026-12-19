@@ -660,12 +660,12 @@ a.ks-project-card:focus-visible {
   text-decoration: none;
 }
 
-/* A resting underline, so links read as links without hover (WCAG 1.4.1) */
-/* An external one's underline takes the external colour (--ks-link-external-cue
-   is set in global.css only on links that leave the site) */
+/* A resting underline, so links read as links without hover (WCAG 1.4.1).
+   It takes the link's colour by destination (--ks-link, from links.css):
+   purple within the site, blue when it leaves, at the same weight */
 a.ks-area-item-title {
   text-decoration: underline;
-  text-decoration-color: var(--ks-link-external-cue, var(--ks-rule));
+  text-decoration-color: var(--ks-link, var(--ks-rule));
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
