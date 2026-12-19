@@ -42,4 +42,12 @@ describe("section share cards", () => {
       new RegExp(`<s[^>]*>${struck}</s>`),
     );
   });
+
+  // og-card.tsx draws struck words in `colors.muted`
+  it("dims the hero's struck words with the muted token, as the card does", () => {
+    const struckClass = readFileSync("src/pages/index.astro", "utf8").match(
+      /<s class="([^"]*)">/,
+    )?.[1];
+    expect(struckClass?.split(" ")).toContain("text-muted");
+  });
 });
