@@ -25,6 +25,8 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `pnpm knip` - Find unused files, dependencies and exports (runs in CI with lint)
 - `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs` - Refresh `src/data/github.json`: each project repo's language, stars, last non-bot commit, commits in 90 days, and `usedBy` (the project repos whose dependency graph names it). `.github/workflows/github-data.yaml` runs it nightly and opens an auto-merging PR from the `github-data` branch when the data changed; the build never calls GitHub. A private `activityRepo` needs the `GH_DATA_TOKEN` secret in CI, or it keeps its last committed values
 - `pnpm check:images` - After a build, fail on images in `public/` or built images over 400 KB
+- `pnpm check:source-images` - Fail on a committed image in `src/assets/` with GPS in its EXIF, over 2400px on its long side, or over 1.5 MB. The repo is public, so originals are downloadable as committed; the build strips metadata only from what it serves. CI runs it as its own job in `build.yaml`
+- `pnpm images:optimize [file ...]` - Fix what `check:source-images` flags: turn upright, strip all metadata but the colour profile, resize to 2400px. Run it on new photos before committing them
 - `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, or on text a script rewrites after it is painted
 - `pnpm check:back-navigation` - After a build, land on a page, follow a link, then go back and forward in a phone-sized Chromium on a slow network. Fails if a page the reader has already seen shows the loading skeleton
 - `pnpm test` - Vitest: design token contrast and CSS sync, component markup
@@ -48,7 +50,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 ### Content (`/src/content`)
 - `blog/` - MDX/MD blog posts (frontmatter: title, description?, date, shareImage?, reviewers?, areas?). `areas` lists area IDs (file names in `areas/`); the post shows under each on the home page. An unknown ID fails the build. Projects take the same field
 - `drafts/` - Draft blog posts
-- `areas/` - One file per area on the home page. Layout is content: `display: band | compact`, `order`, `media.layout: side | stack`. An image without `src` renders as a labelled placeholder; photos go in `src/assets/areas/` with `src` relative to the area file. `items` is for things that are neither posts nor projects (a print, say): posts and projects join an area through their own `areas` field. A band lists ranked projects, then posts newest first, then other projects (active first), then `items`
+- `areas/` - One file per area on the home page. Layout is content: `display: band | compact`, `order`, `media.layout: side | stack`. An image without `src` renders as a labelled placeholder; photos go in `src/assets/areas/` with `src` relative to the area file. Each slot has one shape (4:3 beside the items, 2:1 stacked): the build crops the photo to it, keeping `focus` (`center` by default, an edge or corner, or `attention`). `items` is for things that are neither posts nor projects (a print, say): posts and projects join an area through their own `areas` field. A band lists ranked projects, then posts newest first, then other projects (active first), then `items`
 - `projects/` - One file per project for /projects (group, repo?, activityRepo?, url?, status?, order, highlight?, areas?; optional body becomes a note). `activityRepo` takes the project's stats from a repo that is not linked, such as a private one (Cut uses `cut-watch/cut`). `status` is usually omitted: the shown status comes from GitHub data (Archived when the repo is archived; Active with a commit in six months; In use when quiet but an active repo on the site depends on it; else Parked; see `docs/decisions/0001-project-status.md`). Set `experiment` or `archived` to override, `in-use` for something you still use that no repo depends on (In use instead of Parked; Active while it has recent commits), or `active`/`parked` to force that status when the data is wrong; there is no "shipped". `highlight` ranks a project in the home page's selected work, 1 first; omit it to leave the project off. Two projects with the same rank fail the build. Stats and the sort within a band or group come from `src/data/github.json`
 
 ### Design system (`/src/design`)
@@ -126,6 +128,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Images in `src/assets/posts/images/`, referenced in MDX as `<Image src="/posts/images/<file>">`. A missing file fails the build
 - Add `priority` to above-the-fold images, and `sizes` to images narrower than the post column
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
+- Run `pnpm images:optimize` on new photos before committing: phone photos carry GPS and are 4,000px+, and `pnpm check:source-images` fails CI on either
 - About page content in `/content/about/`
 
 # Decisions

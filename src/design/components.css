@@ -678,11 +678,13 @@ a.ks-area-item-title:hover {
   color: var(--ks-muted);
 }
 
+/* A media slot has one shape per layout, photo or placeholder: 4:3 beside the
+   items, 2:1 stacked. index.astro crops photos to the same ratios. */
 .ks-media-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   padding: var(--ks-space-3);
   border: 1px dashed var(--ks-muted);
   border-radius: var(--ks-radius-card);
@@ -700,9 +702,10 @@ a.ks-area-item-title:hover {
   gap: var(--ks-space-3);
 }
 
-/* A stacked placeholder spans the band, so keep it short until a photo lands */
-.ks-area-band-content:not([data-media="side"]) .ks-media-placeholder {
-  aspect-ratio: 4 / 1;
+/* A stacked slot spans the band, so it is short and wide */
+.ks-area-band-content:not([data-media="side"]) .ks-media-placeholder,
+.ks-area-band-content:not([data-media="side"]) .ks-media-grid img {
+  aspect-ratio: 2 / 1;
 }
 
 .ks-media-grid[data-count="2"],
@@ -714,6 +717,8 @@ a.ks-area-item-title:hover {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   border-radius: var(--ks-radius-card);
 }
 

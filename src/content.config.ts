@@ -91,6 +91,25 @@ const areas = defineCollection({
                 alt: z.string(),
                 /** Placeholder text until `src` is set. */
                 label: z.string().optional(),
+                /**
+                 * Which part to keep when the photo is cropped to its slot
+                 * (4:3 beside the items, 2:1 stacked): an edge or corner,
+                 * "center", or "attention" to let the build pick the busiest part.
+                 */
+                focus: z
+                  .enum([
+                    "center",
+                    "top",
+                    "bottom",
+                    "left",
+                    "right",
+                    "left top",
+                    "right top",
+                    "left bottom",
+                    "right bottom",
+                    "attention",
+                  ])
+                  .default("center"),
               }),
             )
             .default([]),

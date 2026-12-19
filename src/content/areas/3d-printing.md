@@ -8,6 +8,6 @@ why: "A lockdown hobby that got a Bambu X1C involved. Gridfinity everything, Ska
 media:
   layout: stack
   images:
-    - alt: "A 3D-printed split keyboard half in my hand"
+    - alt: "A 3D-printed headphone stand holding headphones on a windowsill"
       src: ../../assets/areas/3d-printing-1.jpg
 ---

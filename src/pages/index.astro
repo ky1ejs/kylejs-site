@@ -103,6 +103,24 @@ const itemsFor = (area: (typeof areas)[number]) => {
   ];
 };
 
+/**
+ * Each media slot has one shape, so a photo of any size or orientation takes
+ * the same space: the build crops it to this ratio (keeping `focus`) and makes
+ * the widths the slot needs. components.css gives the slot the same ratio.
+ */
+const MEDIA = {
+  side: {
+    ratio: 4 / 3,
+    widths: [480, 960],
+    sizes: "(min-width: 720px) 480px, 100vw",
+  },
+  stack: {
+    ratio: 2,
+    widths: [640, 1040, 1600],
+    sizes: "(min-width: 1120px) 1040px, 100vw",
+  },
+} as const;
+
 const postCount = (area: (typeof areas)[number]) => {
   const n = postsFor(area).length;
   return n === 0 ? undefined : n === 1 ? "1 post" : `${n} posts`;
@@ -215,8 +233,14 @@ const postCount = (area: (typeof areas)[number]) => {
                 <Image
                   src={img.src}
                   alt={img.alt}
-                  widths={[480, 960]}
-                  sizes="(min-width: 720px) 480px, 100vw"
+                  width={MEDIA[layout].widths.at(-1)}
+                  height={Math.round(
+                    MEDIA[layout].widths.at(-1)! / MEDIA[layout].ratio,
+                  )}
+                  widths={[...MEDIA[layout].widths]}
+                  sizes={MEDIA[layout].sizes}
+                  fit="cover"
+                  position={img.focus}
                 />
               ) : (
                 <MediaPlaceholder label={img.label ?? img.alt} />
