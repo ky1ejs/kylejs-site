@@ -1,6 +1,6 @@
 // Builds /og/<page>.jpg, the share card for each page in src/lib/og.ts.
 import type { APIRoute, GetStaticPaths, ImageMetadata } from "astro";
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
 import { renderOgCard, type CardPhoto, type OgCard } from "../../lib/og-card";
 import { ogPages } from "../../lib/og";
 
@@ -18,24 +18,26 @@ const areaFiles = Object.entries(
   }),
 );
 
-// The photos of the home page's bands, in their order: the same three on
-// every card, each cropped to keep the part its area's `focus` keeps
-async function areaPhotos(): Promise<CardPhoto[]> {
-  const areas = (await getCollection("areas"))
-    .filter((a) => a.data.display === "band")
-    .sort((a, b) => a.data.order - b.data.order);
-  return areas
-    .flatMap((a) => a.data.media.images)
-    .flatMap(({ src, focus }) => {
-      const file = areaFiles.find(([, meta]) => meta.src === src?.src)?.[0];
-      return file ? [{ path: `.${file}`, focus }] : [];
-    })
-    .slice(0, 3);
+// The one photo on every card. Latte art still reads at the few hundred
+// pixels wide a chat app shows a link preview at; the keyboards photo is the
+// other candidate, and loses its detail at that size.
+const CARD_AREA = "coffee";
+
+// The area's first photo, cropped to keep the part its `focus` keeps
+async function cardPhoto(): Promise<CardPhoto> {
+  const area = await getEntry("areas", CARD_AREA);
+  const image = area?.data.media.images.find((i) => i.src);
+  const file = areaFiles.find(([, meta]) => meta.src === image?.src?.src)?.[0];
+  if (!image || !file)
+    throw new Error(
+      `Share cards use the "${CARD_AREA}" area's photo, and it has none in src/assets/areas/`,
+    );
+  return { path: `.${file}`, focus: image.focus };
 }
 
 export const GET: APIRoute<{ card: OgCard }> = async ({ props }) => {
   const jpeg = await renderOgCard(props.card, {
-    photos: await areaPhotos(),
+    photo: await cardPhoto(),
     headshot: "src/assets/me.jpg",
   });
   return new Response(new Uint8Array(jpeg), {
