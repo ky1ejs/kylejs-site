@@ -1,7 +1,7 @@
 ---
 title: Software Factory Primitives
 description: A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents), ships software out, with humans setting the goals and sometimes signing off at a few gates.
-date: 2026-12-19
+date: 2026-12-19T12:00:00Z
 areas: [coding]
 ---
 

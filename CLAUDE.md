@@ -81,7 +81,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - `area-entries.ts` - Groups posts and projects by their `areas` frontmatter for the home page; throws on an unknown area
 - `hast-heading-ids.ts` - Sätteri hast plugin for heading anchor IDs (keeps existing anchors stable; Astro's built-in slugger would change them)
 - `hast-callouts.ts` - GitHub-style callout blockquotes, plus Obsidian's `[!INFO]` and fold markers: `> [!NOTE]- Title` renders a closed `<details>` callout, `+` an open one
-- `hast-post-links.ts`, `post-titles.ts` - A link to a post with empty text, `[](/posts/<id>)`, gets that post's current title at build time, so cross-links never go stale; an unknown ID fails the build. Write link text to override it
+- `hast-post-links.ts`, `post-titles.ts` - A link to a post with empty text, `[](/posts/<id>)` (a `#fragment` is fine), gets that post's title and a `data-post-link` attribute; an unknown ID fails the build. Write link text to override it. Astro caches each rendered post until its own file changes, so the `postLinkTitles` integration in `post-titles.ts` sets every `data-post-link` link in `dist/` to the current title after the build. In `pnpm dev` a renamed title reaches a link once the linking post is saved
 - `hast-heading-marks.ts` - Wraps each h2's content in `<span class="heading-mark">` for the highlighter style
 - `hast-heading-links.ts` - Adds a copy-link anchor beside each heading with an ID (React components in MDX overrides are never hydrated, so this is done at build time)
 - `hast-footnote-ref-separators.ts` - Comma between adjacent footnote refs

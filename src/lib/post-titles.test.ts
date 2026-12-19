@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { frontmatterTitle, linkedPostId, postTitles } from "./post-titles";
+import { fillPostLinkTitles, frontmatterTitle, linkedPostId, postTitles } from "./post-titles";
 
 describe("linkedPostId", () => {
   it("takes the ID from a post link", () => {
     expect(linkedPostId("/posts/agent-loop-runs")).toBe("agent-loop-runs");
+    expect(linkedPostId("/posts/agent-loop-runs#costs")).toBe("agent-loop-runs");
   });
 
   it("ignores other links", () => {
@@ -19,12 +20,18 @@ describe("frontmatterTitle", () => {
     ["title: Plain title", "Plain title"],
     ['title: "Lessons learned: 10 runs, $4k spent"', "Lessons learned: 10 runs, $4k spent"],
     ["title: 'It''s quoted'", "It's quoted"],
+    ["title: Plain title # a comment", "Plain title"],
   ])("reads %s", (line, title) => {
     expect(frontmatterTitle(`---\n${line}\ndate: 2026-12-19\n---\n\nBody`)).toBe(title);
   });
 
   it("is undefined without frontmatter", () => {
     expect(frontmatterTitle("title: Not frontmatter")).toBeUndefined();
+  });
+
+  it("is undefined for a form it doesn't read", () => {
+    expect(frontmatterTitle("---\ntitle: >-\n  Folded\n---")).toBeUndefined();
+    expect(frontmatterTitle('---\ntitle: "unterminated\n---')).toBeUndefined();
   });
 });
 
@@ -35,5 +42,20 @@ describe("postTitles", () => {
       "Lessons learned: 10 software factory runs, $4k spent, 154 PRs",
     );
     expect(titles.get("software-factory-primitives")).toBe("Software Factory Primitives");
+  });
+});
+
+describe("fillPostLinkTitles", () => {
+  const titles = new Map([["a-post", "New title & more"]]);
+
+  it("sets a filled-in link to the current title", () => {
+    expect(
+      fillPostLinkTitles('<p><a href="/posts/a-post" data-post-link="a-post">Old title</a></p>', titles),
+    ).toBe('<p><a href="/posts/a-post" data-post-link="a-post">New title &amp; more</a></p>');
+  });
+
+  it("leaves other links alone", () => {
+    const html = '<a href="/posts/a-post">Written text</a><a data-post-link="gone">Kept</a>';
+    expect(fillPostLinkTitles(html, titles)).toBe(html);
   });
 });
