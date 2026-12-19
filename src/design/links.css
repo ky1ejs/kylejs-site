@@ -24,7 +24,7 @@ a {
    before they tap. External means an absolute http(s) or protocol-relative
    URL to another host; kylejs.dev redirects here, so it counts as this
    site. In the base layer, so a component's own link colour still wins;
-   components read --ks-link and --ks-link-external-cue to follow it (see
+   components read --ks-link and --ks-link-hover to follow it (see
    docs/decisions/0002-external-link-colour.md) */
 a:is([href^="http://" i], [href^="https://" i], [href^="//" i]):not(
     [href="https://kylejs.me" i],
@@ -38,7 +38,4 @@ a:is([href^="http://" i], [href^="https://" i], [href^="//" i]):not(
   ) {
   --ks-link: var(--ks-link-external);
   --ks-link-hover: var(--ks-link-external-hover);
-  /* Set only on external links: a resting cue for components whose link
-     text is ink, such as project titles */
-  --ks-link-external-cue: var(--ks-link-external);
 }
