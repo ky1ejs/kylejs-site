@@ -9,6 +9,10 @@ on:
   # pushes made with GITHUB_TOKEN don't trigger workflows on their own
   workflow_dispatch:
 
+# Read-only by default: checking out the code is all this workflow needs
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
