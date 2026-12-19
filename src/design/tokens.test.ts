@@ -41,17 +41,20 @@ describe("text contrast meets WCAG AA (4.5:1)", () => {
   }
 });
 
-// Hue alone can vanish for colour-blind readers, so the two link colours must
-// also differ in lightness. 1.4:1 keeps them apart under deuteranopia.
+// Hue alone can vanish for colour-blind readers, so an external link must
+// also differ in lightness from internal links and from body text. 1.4:1
+// keeps them apart under simulated deuteranopia and protanopia.
 const LINK_LIGHTNESS_GAP = 1.4;
 
-describe("internal and external links stay apart", () => {
+describe("external links stand apart from internal links and body text", () => {
   for (const theme of themeNames) {
-    it(`${theme}: accentText and linkExternal differ in lightness`, () => {
-      expect(contrast(themes[theme].accentText, themes[theme].linkExternal)).toBeGreaterThanOrEqual(
-        LINK_LIGHTNESS_GAP,
-      );
-    });
+    for (const other of ["accentText", "ink"] as const) {
+      it(`${theme}: linkExternal and ${other} differ in lightness`, () => {
+        expect(contrast(themes[theme].linkExternal, themes[theme][other])).toBeGreaterThanOrEqual(
+          LINK_LIGHTNESS_GAP,
+        );
+      });
+    }
   }
 });
 

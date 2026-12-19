@@ -57,7 +57,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 ### Design system (`/src/design`)
 Framework-agnostic: plain CSS plus React components that only take props and return markup. Astro renders them to HTML at build time, so they ship no JavaScript. Design source: the "kylejs.me design system" canvas on claude.ai.
 - `tokens.ts` - Source of truth for colour, type, space and radius. `tokens.css` declares the same values as `--ks-*` custom properties; `tokens.test.ts` fails if they drift or if a text colour drops below 4.5:1
-- `components.css` - `.ks-*` component classes on the tokens. `prose.css` - post body styles (`.post`)
+- `components.css` - `.ks-*` component classes on the tokens. `prose.css` - post body styles (`.post`). `links.css` - link colours by destination (base layer)
 - `relative-date.ts` - "3 weeks ago" text for a calendar day, plus the absolute fallback and tooltip formats
 - `marks.ts` - The ten area marks as `{ shape, detail }` paths on a 24 grid
 - `callouts.ts` - Callout types and line icons, shared by the `Callout` component and `hast-callouts.ts`
@@ -93,7 +93,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - **Global CSS**: `src/styles/global.css` imports Tailwind v4, the fonts and the design-system CSS, and sets base styles
 - **Dark Mode**: `data-theme` attribute with `@variant dark` in Tailwind. The token selectors match any element, so a subtree can render in the other theme
 - **Color System**: fourteen `--ks-*` colour tokens per theme in `src/design/tokens.css`, plus a foreground and background for each of the four callout types. Tailwind gets the fourteen as `paper`, `surface`, `ink`, `ink-2`, `muted`, `rule`, `accent`, `accent-text`, `accent-soft`, `on-soft`, `on-accent`, `accent-hover`, `link-external` and `link-external-hover` (`bg-paper`, `text-ink`, `border-rule`…). There are no colour ramps; don't add `primary-500`-style shades
-- **Links**: a link within the site is `accent-text` (purple); one that leaves it is `link-external` (blue), set by an attribute selector in `global.css`'s base layer. That rule also sets `--ks-link` and `--ks-link-hover` on every link, and `--ks-link-external-cue` on external ones: a component that colours its own links reads these rather than `accent-text`. `kylejs.dev` links count as the site. `tokens.test.ts` keeps the two link colours 1.4:1 apart in lightness, for colour-blind readers. See `docs/decisions/0002-external-link-colour.md`
+- **Links**: a link within the site is `accent-text` (purple); one that leaves it is `link-external` (blue), set by an attribute selector in `src/design/links.css`, which `global.css` and Storybook's preview both import into the base layer. It also sets `--ks-link` and `--ks-link-hover` on every link, and `--ks-link-external-cue` on external ones: a component that colours its own links reads these rather than `accent-text`. `kylejs.dev` links count as the site. `tokens.test.ts` keeps the external colour 1.4:1 apart in lightness from both `accent-text` and `ink`, for colour-blind readers. See `docs/decisions/0002-external-link-colour.md`
 - **Fonts**: Lexend (headings, wordmark) and JetBrains Mono (labels, metadata) via Fontsource; body text uses the system font. `Base.astro` preloads Lexend on every page
 
 ## Key Features

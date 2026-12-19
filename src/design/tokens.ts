@@ -74,8 +74,8 @@ export const themes: Record<ThemeName, ThemeColors> = {
     onSoft: "#F3E8FC",
     onAccent: "#121318",
     accentHover: "#E6D1FA",
-    linkExternal: "#A8EAF7",
-    linkExternalHover: "#DBF6FC",
+    linkExternal: "#3D97E0",
+    linkExternalHover: "#8CC4F2",
   },
 };
 
