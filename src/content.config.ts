@@ -10,6 +10,34 @@ const blog = defineCollection({
     description: z.string().optional(),
     date: z.coerce.date(),
     shareImage: z.string().optional(),
+    /**
+     * Art for the generated share card, in place of the headshot (see
+     * src/lib/og-card.tsx). Ignored when the post has a `shareImage`.
+     */
+    shareArt: z
+      .discriminatedUnion("kind", [
+        z.object({
+          kind: z.literal("stats"),
+          stats: z
+            .array(z.object({ value: z.string(), label: z.string() }))
+            .min(1)
+            .max(4),
+        }),
+        z.object({
+          kind: z.literal("columns"),
+          columns: z
+            .array(
+              z.object({
+                title: z.string(),
+                items: z.array(z.string()).min(1).max(4),
+              }),
+            )
+            .min(1)
+            .max(4),
+          base: z.array(z.string()).max(6).optional(),
+        }),
+      ])
+      .optional(),
     reviewers: z.array(z.string()).optional(),
     /** Area IDs (file names in src/content/areas). The post shows under each one on the home page. */
     areas: z.array(reference("areas")).default([]),

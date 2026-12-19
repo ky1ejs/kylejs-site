@@ -25,6 +25,7 @@ export async function ogPages(): Promise<OgPage[]> {
       card: {
         eyebrow: `Writing · ${MONTH.format(post.data.date)}`,
         title: words(post.data.title),
+        art: post.data.shareArt,
       },
     })),
   ];
