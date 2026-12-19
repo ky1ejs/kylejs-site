@@ -551,11 +551,13 @@ a.ks-project-card:focus-visible {
   color: var(--ks-ink-2);
 }
 
+/* The host the card links to. A card always leaves the site, so this line
+   takes the external link colour */
 .ks-project-card-link {
   padding-top: 4px;
   font-family: var(--ks-font-mono);
   font-size: 11px;
-  color: var(--ks-accent-text);
+  color: var(--ks-link-external);
 }
 
 /* ===== Area band ===== */

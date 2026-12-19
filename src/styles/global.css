@@ -28,6 +28,8 @@
   --color-on-soft: var(--ks-on-soft);
   --color-on-accent: var(--ks-on-accent);
   --color-accent-hover: var(--ks-accent-hover);
+  --color-link-external: var(--ks-link-external);
+  --color-link-external-hover: var(--ks-link-external-hover);
 
   --font-display: var(--ks-font-display);
   --font-mono: var(--ks-font-mono);
@@ -73,6 +75,28 @@
     &:hover {
       color: var(--ks-accent-hover);
       text-decoration-thickness: 2px;
+    }
+  }
+
+  /* Links that leave the site take their own colour, so a reader can tell
+     before they tap. External means an absolute http(s) or protocol-relative
+     URL to another host; kylejs.dev redirects here, so it counts as this
+     site. In the base layer, so component link styles still win (see
+     docs/decisions/0002-external-link-colour.md) */
+  a:is([href^="http://" i], [href^="https://" i], [href^="//" i]):not(
+      [href="https://kylejs.me" i],
+      [href^="https://kylejs.me/" i],
+      [href^="https://kylejs.me?" i],
+      [href^="https://kylejs.me#" i],
+      [href="https://kylejs.dev" i],
+      [href^="https://kylejs.dev/" i],
+      [href^="https://kylejs.dev?" i],
+      [href^="https://kylejs.dev#" i]
+    ) {
+    color: var(--ks-link-external);
+
+    &:hover {
+      color: var(--ks-link-external-hover);
     }
   }
 

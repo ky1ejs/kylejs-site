@@ -92,7 +92,8 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 ### Styling
 - **Global CSS**: `src/styles/global.css` imports Tailwind v4, the fonts and the design-system CSS, and sets base styles
 - **Dark Mode**: `data-theme` attribute with `@variant dark` in Tailwind. The token selectors match any element, so a subtree can render in the other theme
-- **Color System**: twelve `--ks-*` colour tokens per theme in `src/design/tokens.css`, plus a foreground and background for each of the four callout types. Tailwind gets the twelve as `paper`, `surface`, `ink`, `ink-2`, `muted`, `rule`, `accent`, `accent-text`, `accent-soft`, `on-soft`, `on-accent` and `accent-hover` (`bg-paper`, `text-ink`, `border-rule`…). There are no colour ramps; don't add `primary-500`-style shades
+- **Color System**: fourteen `--ks-*` colour tokens per theme in `src/design/tokens.css`, plus a foreground and background for each of the four callout types. Tailwind gets the fourteen as `paper`, `surface`, `ink`, `ink-2`, `muted`, `rule`, `accent`, `accent-text`, `accent-soft`, `on-soft`, `on-accent`, `accent-hover`, `link-external` and `link-external-hover` (`bg-paper`, `text-ink`, `border-rule`…). There are no colour ramps; don't add `primary-500`-style shades
+- **Links**: a link within the site is `accent-text` (purple); one that leaves it is `link-external` (blue), set by an attribute selector in `global.css`'s base layer, so component link styles still win. `kylejs.dev` links count as the site. See `docs/decisions/0002-external-link-colour.md`
 - **Fonts**: Lexend (headings, wordmark) and JetBrains Mono (labels, metadata) via Fontsource; body text uses the system font. `Base.astro` preloads Lexend on every page
 
 ## Key Features
