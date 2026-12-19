@@ -44,7 +44,7 @@ export const BandWithPost: Story = {
       {
         kind: "Post",
         title: "Why I fly fish",
-        desc: "Why I keep making time for fly fishing, and how I've come to terms with the harm it does to fish.",
+        desc: "Why I keep making time for fly fishing, and where I've landed on the ethics of it.",
         href: "#",
         writing: true,
       },
