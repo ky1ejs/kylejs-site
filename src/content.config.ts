@@ -21,7 +21,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    group: z.enum(["espresso", "apps", "tools", "keyboards", "workshop"]),
+    group: z.enum(["coffee", "apps", "tools", "keyboards", "workshop"]),
     /** GitHub repo as "owner/name". Omit for projects with no public repo. */
     repo: z.string().optional(),
     /** Live site, if there is one. */
@@ -31,9 +31,11 @@ const projects = defineCollection({
     /**
      * Usually omitted: the shown status comes from GitHub (see src/lib/github.ts).
      * `experiment` labels something you're trying out while it has recent commits.
+     * `in-use` marks something finished enough to need few commits but still
+     * used, so it shows as in use rather than parked when its commits go quiet.
      * `archived` retires a project whose repo isn't archived on GitHub.
      */
-    status: z.enum(["experiment", "archived"]).optional(),
+    status: z.enum(["experiment", "in-use", "archived"]).optional(),
     /** Lower sorts first within a group. */
     order: z.number().default(50),
     /** Rank in the home page's selected work, 1 first. Omit to leave it off the home page. */

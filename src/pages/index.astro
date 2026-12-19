@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import Site from "../layouts/Site.astro";
-import RelativeDateLabel from "../components/RelativeDateLabel.astro";
 import {
   AreaBand,
   AreaCard,
@@ -10,12 +9,18 @@ import {
   Button,
   MediaPlaceholder,
   ProjectCard,
+  RelativeDate,
   SocialLinks,
   STATUS_LABEL,
 } from "../design/components";
 import meImage from "../assets/me.jpg";
 import { groupByArea } from "../lib/area-entries";
-import { compareActivity, displayStatus, repoMeta } from "../lib/github";
+import {
+  compareActivity,
+  displayStatus,
+  lastCommitAt,
+  repoMeta,
+} from "../lib/github";
 
 const areas = (await getCollection("areas")).sort(
   (a, b) => a.data.order - b.data.order,
@@ -71,6 +76,8 @@ const projectItem = (p: Project) => ({
     (p.data.repo ? `https://github.com/${p.data.repo}` : undefined),
   accent: displayStatus(p.data) === "active",
   meta: repoMeta(p.data),
+  date: lastCommitAt(p.data) || undefined,
+  datePrefix: "updated",
 });
 
 /** Ranked projects, then posts newest first, then other projects, then the area's own items. */
@@ -86,6 +93,8 @@ const itemsFor = (area: (typeof areas)[number]) => {
       desc: post.data.description,
       href: `/posts/${post.id}`,
       writing: true,
+      date: post.data.date.toISOString(),
+      datePrefix: "Posted",
     })),
     ...areaProjectList
       .filter((p) => p.data.highlight === undefined)
@@ -137,7 +146,7 @@ const postCount = (area: (typeof areas)[number]) => {
       </Button>
     </div>
     <p class="ks-meta mt-3">
-      <RelativeDateLabel date={latest.data.date} />
+      <RelativeDate date={latest.data.date.toISOString()} prefix="Posted" />
     </p>
 
     <div class="mt-5">
@@ -150,7 +159,15 @@ const postCount = (area: (typeof areas)[number]) => {
       <h2 id="selected-work" class="ks-label mt-0 mb-4">
         Selected work
       </h2>
-      <ul class="m-0 grid list-none gap-4 p-0 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
+      <ul
+        class:list={[
+          "m-0 grid list-none gap-4 p-0 min-[640px]:grid-cols-2",
+          // Four to a row when they fill the rows (4, 8), else three: five read as 3 + 2
+          selected.length % 4 === 0
+            ? "min-[1024px]:grid-cols-4"
+            : "min-[1024px]:grid-cols-3",
+        ]}
+      >
         {selected.map((p) => (
           <li class="flex">
             <ProjectCard
@@ -159,6 +176,7 @@ const postCount = (area: (typeof areas)[number]) => {
               status={displayStatus(p.data)}
               repo={p.data.repo}
               meta={repoMeta(p.data)}
+              updated={lastCommitAt(p.data) || undefined}
               url={p.data.url}
             />
           </li>

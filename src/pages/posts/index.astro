@@ -1,9 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import Site from "../../layouts/Site.astro";
-import RelativeDateLabel from "../../components/RelativeDateLabel.astro";
 import calculateReadingTime from "../../lib/reading-time";
-import { PostListItem } from "../../design/components";
+import { PostListItem, RelativeDate } from "../../design/components";
 
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -25,7 +24,7 @@ const posts = (await getCollection("blog")).sort(
         <li>
           <PostListItem href={`/posts/${p.id}`} title={p.data.title} description={p.data.description}>
             <Fragment slot="meta">
-              <RelativeDateLabel date={p.data.date} />
+              <RelativeDate date={p.data.date.toISOString()} prefix="Posted" />
               {" "}<span aria-hidden="true">·</span>{" "}
               {calculateReadingTime(p.body || "")}
             </Fragment>

@@ -13,6 +13,12 @@ export const statusGroups: {
     blurb: "Things I'm trying out, still with recent commits.",
   },
   {
+    id: "in-use",
+    title: "In use",
+    blurb:
+      "Finished enough that they rarely need a commit, and I still use them.",
+  },
+  {
     id: "parked",
     title: "Parked",
     blurb:

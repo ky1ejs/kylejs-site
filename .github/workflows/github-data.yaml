@@ -1,7 +1,7 @@
 name: Update GitHub data
 
-# Refreshes src/data/github.json, the repo activity and stats the home page and
-# /projects sort and label by. Commits only when the data changed; that push
+# Refreshes src/data/github.json, the repo activity, stats and dependents the
+# home page and /projects sort and label by. Commits only when the data changed; that push
 # deploys the site.
 on:
   schedule:
@@ -27,9 +27,11 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # GH_DATA_TOKEN: a fine-grained token with read access to private repos
-      # named in `activityRepo` (cut-watch/cut). Without it, those repos keep
-      # their last committed values.
+      # GH_DATA_TOKEN: a fine-grained token with read access (Contents and
+      # Metadata) to private repos named in `activityRepo` (cut-watch/cut).
+      # Contents read also covers their dependency graph, which marks the
+      # projects they use as In use. Without it, those repos keep their last
+      # committed values and dependency edges.
       - name: Fetch repo data
         run: node scripts/fetch-github-data.mjs
         env:

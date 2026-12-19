@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { Pill } from "./Pill";
+import { MetaLine } from "./RelativeDate";
 
-export type ProjectStatus = "active" | "experiment" | "parked" | "archived";
+export type ProjectStatus =
+  "active" | "experiment" | "in-use" | "parked" | "archived";
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   active: "Active",
   experiment: "Experiment",
+  "in-use": "In use",
   parked: "Parked",
   archived: "Archived",
 };
@@ -18,8 +21,10 @@ export interface ProjectItemProps {
   repo?: string;
   /** Live site. When both exist, the title links to the site. */
   url?: string;
-  /** Short mono line, e.g. "Swift · 61★ · Mar 2026". */
+  /** Short mono line, e.g. "Swift · 61★". */
   meta?: string;
+  /** Last commit, shown after `meta` as "updated 3 weeks ago". */
+  updated?: string;
   /** `data-*` attributes for the row, e.g. sort keys for a page script. */
   dataset?: Record<string, string>;
   /** Optional longer note under the description. */
@@ -34,6 +39,7 @@ export function ProjectItem({
   repo,
   url,
   meta,
+  updated,
   dataset,
   children,
 }: ProjectItemProps) {
@@ -53,7 +59,7 @@ export function ProjectItem({
           <span className="ks-area-item-title">{title}</span>
         )}
         <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
-        {meta && <span className="ks-meta">{meta}</span>}
+        <MetaLine meta={meta} date={updated} datePrefix="updated" />
       </span>
       <p className="ks-area-item-desc">{description}</p>
       {children && <div className="ks-project-note">{children}</div>}

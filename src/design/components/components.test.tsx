@@ -13,6 +13,8 @@ import {
   Pill,
   PostListItem,
   ProjectCard,
+  RelativeDate,
+  MetaLine,
   ProjectItem,
   Segmented,
   SiteFooter,
@@ -247,10 +249,10 @@ describe("ProjectItem", () => {
         description="d"
         status="parked"
         repo="ky1ejs/x"
-        meta="Go · Nov 2026"
+        meta="Go · 12★"
       />,
     );
-    expect(out).toContain('<span class="ks-meta">Go · Nov 2026</span>');
+    expect(out).toContain('<span class="ks-meta">Go · 12★</span>');
     expect(out).toContain("Parked");
   });
 });
@@ -289,18 +291,40 @@ describe("ProjectCard", () => {
     expect(out).not.toContain("data-accent");
   });
 
-  it("shows a meta line when given one", () => {
+  it("shows a meta line with the last commit as a relative date", () => {
     const out = html(
       <ProjectCard
         title="T"
         description="d"
         status="parked"
         repo="ky1ejs/x"
-        meta="Go · Nov 2026"
+        meta="Go"
+        updated="2026-11-10T19:38:19Z"
       />,
     );
-    expect(out).toContain('<span class="ks-meta">Go · Nov 2026</span>');
+    expect(out).toContain(
+      '<span class="ks-meta">Go · <time dateTime="2026-11-10" title="Tuesday, November 10, 2026" data-relative-date="2026-11-10" data-relative-prefix="updated">10th of November, 2026</time></span>',
+    );
     expect(out).toContain("Parked");
+  });
+});
+
+describe("RelativeDate", () => {
+  it("renders the day with its prefix for the script, and no prefix when none", () => {
+    expect(html(<RelativeDate date="2026-03-01" prefix="Posted" />)).toBe(
+      '<time dateTime="2026-03-01" title="Sunday, March 1, 2026" data-relative-date="2026-03-01" data-relative-prefix="Posted">1st of March, 2026</time>',
+    );
+    expect(html(<RelativeDate date="2026-03-01" />)).not.toContain("prefix");
+  });
+
+  it("shows a meta line only when there is something in it", () => {
+    expect(html(<MetaLine />)).toBe("");
+    expect(html(<MetaLine meta="Swift" />)).toBe(
+      '<span class="ks-meta">Swift</span>',
+    );
+    expect(html(<MetaLine date="2026-03-01" />)).toContain(
+      '<span class="ks-meta"><time',
+    );
   });
 });
 
@@ -318,14 +342,25 @@ describe("Segmented", () => {
       />,
     );
     expect(out).toContain("<legend");
-    expect(out).toContain('<input type="radio" id="sort-name" name="sort" checked="" value="name"/><label for="sort-name">A–Z</label>');
+    expect(out).toContain(
+      '<input type="radio" id="sort-name" name="sort" checked="" value="name"/><label for="sort-name">A–Z</label>',
+    );
     expect(out).not.toMatch(/id="sort-activity"[^>]*checked/);
   });
 });
 
 describe("ProjectItem dataset", () => {
   it("adds data attributes to the row", () => {
-    const out = html(<ProjectItem title="T" description="d" status="active" dataset={{ rank: "3", topic: "apps" }} />);
-    expect(out).toContain('<li class="ks-area-item" data-rank="3" data-topic="apps">');
+    const out = html(
+      <ProjectItem
+        title="T"
+        description="d"
+        status="active"
+        dataset={{ rank: "3", topic: "apps" }}
+      />,
+    );
+    expect(out).toContain(
+      '<li class="ks-area-item" data-rank="3" data-topic="apps">',
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { Pill } from "./Pill";
 import { STATUS_LABEL, type ProjectStatus } from "./ProjectItem";
+import { MetaLine } from "./RelativeDate";
 
 export interface ProjectCardProps {
   title: string;
@@ -9,8 +10,10 @@ export interface ProjectCardProps {
   repo?: string;
   /** Live site. When both exist, the card links to the site. */
   url?: string;
-  /** Short mono line, e.g. "Swift · 61★ · Mar 2026". */
+  /** Short mono line, e.g. "Swift · 61★". */
   meta?: string;
+  /** Last commit, shown after `meta` as "updated 3 weeks ago". */
+  updated?: string;
 }
 
 /** Strips the scheme and trailing slash: "https://cut.watch/" → "cut.watch". */
@@ -25,6 +28,7 @@ export function ProjectCard({
   repo,
   url,
   meta,
+  updated,
 }: ProjectCardProps) {
   const href = url ?? (repo ? `https://github.com/${repo}` : undefined);
   const body = (
@@ -34,7 +38,7 @@ export function ProjectCard({
         <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
       </span>
       <span className="ks-project-card-desc">{description}</span>
-      {meta && <span className="ks-meta">{meta}</span>}
+      <MetaLine meta={meta} date={updated} datePrefix="updated" />
       {href && (
         <span className="ks-project-card-link">{displayHost(href)}</span>
       )}

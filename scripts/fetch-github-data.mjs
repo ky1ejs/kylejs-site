@@ -1,6 +1,8 @@
 // Writes src/data/github.json: activity and stats for every repo named in
-// src/content/projects (`activityRepo`, else `repo`). Runs nightly in
-// .github/workflows/github-data.yaml, so the site build never calls GitHub.
+// src/content/projects (`activityRepo`, else `repo`), and which of those
+// repos depend on each other. Runs nightly in .github/workflows/github-data.yaml,
+// so the site build never calls GitHub. docs/decisions/0001 says how the site
+// turns this into a project's status.
 //
 // A repo the token can't read (a private repo in another org, say) keeps its
 // previous entry, with a warning, rather than failing the run.
@@ -88,6 +90,63 @@ const fields = repos
 
 const data = await graphql(`query { ${fields} }`, {}, { allowNotFound: true });
 
+// A dependency graph package that is one of our repos: a GitHub Action
+// (`pkg:githubactions/owner/repo@v1`, or a subpath of one), a Swift package or
+// a Go module hosted on GitHub. Lowercase "owner/repo", or undefined.
+function repoOfPackage(purl) {
+  const match = purl.match(
+    /^pkg:(?:githubactions\/|swift\/github\.com\/|golang\/github\.com\/)([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/@]|$)/i,
+  );
+  return match ? `${match[1]}/${match[2]}`.toLowerCase() : undefined;
+}
+
+// The repos each repo depends on, from GitHub's dependency graph (its SBOM
+// endpoint, which needs only read access to the repo's contents). undefined
+// when the graph can't be read: it is off for the repo, or the token can't
+// see it.
+async function dependenciesOf(full) {
+  const res = await globalThis.fetch(
+    `https://api.github.com/repos/${full}/dependency-graph/sbom`,
+    {
+      headers: {
+        authorization: `bearer ${token}`,
+        accept: "application/vnd.github+json",
+        "x-github-api-version": "2022-11-28",
+      },
+    },
+  );
+  if (!res.ok) return undefined;
+  const { sbom } = await res.json();
+  const found = new Set();
+  for (const pkg of sbom.packages ?? []) {
+    for (const ref of pkg.externalRefs ?? []) {
+      const repo = repoOfPackage(ref.referenceLocator ?? "");
+      if (repo && repo !== full.toLowerCase()) found.add(repo);
+    }
+  }
+  return found;
+}
+
+// usedBy: the repos on the site that depend on each repo. A repo whose graph
+// can't be read keeps the edges from it that the previous run found.
+const byLowercase = new Map(repos.map((r) => [r.toLowerCase(), r]));
+const usedBy = new Map(repos.map((r) => [r, new Set()]));
+for (const full of repos) {
+  const deps = await dependenciesOf(full);
+  if (deps) {
+    for (const dep of deps) {
+      const target = byLowercase.get(dep);
+      if (target) usedBy.get(target).add(full);
+    }
+  } else {
+    console.warn(`No dependency graph for ${full}; keeping its previous edges`);
+    for (const [target, entry] of Object.entries(previous)) {
+      if (entry.usedBy?.includes(full) && usedBy.has(target))
+        usedBy.get(target).add(full);
+    }
+  }
+}
+
 // Dependabot, GitHub Actions and other apps don't count as work on the project
 const isBot = (node) =>
   node.author.user?.login.endsWith("[bot]") ||
@@ -104,7 +163,7 @@ repos.forEach((full, i) => {
     console.warn(
       `Can't read ${full} with this token; keeping its previous entry`,
     );
-    out[full] = previous[full];
+    out[full] = { ...previous[full], usedBy: [...usedBy.get(full)].sort() };
     return;
   }
   // Newest first, at most the last 100 commits on the default branch
@@ -122,6 +181,7 @@ repos.forEach((full, i) => {
     lastCommit: commits[0]?.committedDate ?? null,
     // Counts to 100 at most; enough to rank by
     [`commits${RECENT_DAYS}d`]: recent,
+    usedBy: [...usedBy.get(full)].sort(),
   };
 });
 

@@ -11,12 +11,17 @@ export interface RepoStats {
   lastCommit: string | null;
   /** Non-bot commits in the last 90 days, up to 100. */
   commits90d: number;
+  /** Repos on the site whose dependency graph names this one, e.g. a workflow using an action. */
+  usedBy?: string[];
 }
 
 const stats: Record<string, RepoStats> = data;
 
+/** A project's frontmatter `status`, which adjusts what GitHub activity says. */
+type StatusOverride = "experiment" | "in-use" | "archived";
+
 interface ProjectData {
-  status?: "experiment" | "archived";
+  status?: StatusOverride;
   repo?: string;
   activityRepo?: string;
 }
@@ -31,27 +36,39 @@ function repoStats(project: ProjectData): RepoStats | undefined {
   return repo ? stats[repo] : undefined;
 }
 
+/** No commit in six months, or no commits at all. */
+function isQuiet(s: RepoStats, now: Date): boolean {
+  const days = s.lastCommit
+    ? (now.getTime() - Date.parse(s.lastCommit)) / 86_400_000
+    : Infinity;
+  return days > PARKED_AFTER_DAYS;
+}
+
 /**
- * The status to show:
+ * The status to show (docs/decisions/0001-project-status.md):
  * - archived: the repo is archived on GitHub, or the frontmatter says so
- * - parked: no commit in the last six months
- * - experiment: the frontmatter says so, and it has recent commits
- * - active: anything else with recent commits
+ * - active, or experiment when the frontmatter says so: a commit in six months
+ * - in-use: no commit in six months, but a repo with recent commits depends
+ *   on it, or the frontmatter says `in-use`
+ * - parked: anything else with no commit in six months
  * A project without GitHub data shows its frontmatter status, else active.
  */
 export function statusFor(
-  override: "experiment" | "archived" | undefined,
+  override: StatusOverride | undefined,
   s: RepoStats | undefined,
   now = new Date(),
+  all: Record<string, RepoStats> = stats,
 ): ProjectStatus {
   if (s?.archived || override === "archived") return "archived";
-  if (s) {
-    const days = s.lastCommit
-      ? (now.getTime() - Date.parse(s.lastCommit)) / 86_400_000
-      : Infinity;
-    if (days > PARKED_AFTER_DAYS) return "parked";
+  if (!s) return override ?? "active";
+  if (isQuiet(s, now)) {
+    const usedByActive = (s.usedBy ?? []).some((repo) => {
+      const dependent = all[repo];
+      return dependent && !dependent.archived && !isQuiet(dependent, now);
+    });
+    return override === "in-use" || usedByActive ? "in-use" : "parked";
   }
-  return override ?? "active";
+  return override === "experiment" ? "experiment" : "active";
 }
 
 /** For sorting, most active first: recent commits, then the newest commit. */
@@ -64,23 +81,15 @@ export function compareStats(
   return (b?.commits90d ?? 0) - (a?.commits90d ?? 0) || last(b) - last(a);
 }
 
-const MONTH = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 /**
- * "Swift · 61★ · Mar 2026": language, stars when there are a few, and the
- * month of the last commit. A month renders the same for every reader, so it
- * needs no script before paint.
+ * "Swift · 61★": language, and stars when there are a few. The last commit
+ * shows beside it as a relative date (`lastCommitAt`).
  */
 export function metaFor(s: RepoStats | undefined): string | undefined {
   if (!s) return undefined;
   const parts = [
     s.language,
     s.stars >= MIN_STARS ? `${s.stars}★` : null,
-    s.lastCommit ? MONTH.format(new Date(s.lastCommit)) : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }

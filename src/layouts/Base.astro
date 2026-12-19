@@ -6,6 +6,7 @@ import lexendLatinUrl from "@fontsource-variable/lexend/files/lexend-latin-wght-
 import monoLatinUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { getImage } from "astro:assets";
 import meImage from "../assets/me.jpg";
+import { relativeDateScript } from "../lib/relative-date-script";
 
 interface Props {
   title?: string;
@@ -128,29 +129,12 @@ const imageUrl = `${siteUrl}${ogImage ?? defaultShareImage.src}`;
     </script>
 
     {/*
-      Relative post dates ("Posted yesterday"). "Today" depends on the reader's
-      time zone and the day they read the post, so the build can't set them.
-      They are applied before paint: by an inline call after each label on a
-      full load, and to the incoming document here on ClientRouter navigations.
+      Relative dates ("Posted 3 weeks ago", "updated yesterday"). "Today"
+      depends on the reader's time zone and the day they read the page, so the
+      build can't set them, and a static page must not freeze them. They are
+      applied before paint (see src/lib/relative-date-script.ts).
     */}
-    <script is:inline>
-      function applyRelativeDate(el) {
-        const [year, month, day] = (el.dataset.relativeDate ?? "").split("-").map(Number);
-        const posted = new Date(year, month - 1, day);
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        // Round, as a day across a DST change is 23 or 25 hours
-        const daysAgo = Math.round((today.getTime() - posted.getTime()) / 86400000);
-
-        if (daysAgo === 0) el.textContent = "Posted today";
-        else if (daysAgo === 1) el.textContent = "Posted yesterday";
-        else if (daysAgo > 1 && daysAgo <= 7) el.textContent = `Posted ${daysAgo} days ago`;
-      }
-
-      document.addEventListener("astro:before-swap", (e) => {
-        e.newDocument.querySelectorAll("[data-relative-date]").forEach(applyRelativeDate);
-      });
-    </script>
+    <script is:inline set:html={relativeDateScript} />
   </head>
   <body>
     <slot />

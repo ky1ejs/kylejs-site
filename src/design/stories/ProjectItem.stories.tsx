@@ -29,6 +29,7 @@ export const WithSite: Story = {
     status: "active",
     url: "https://lm-mods.fyi",
     repo: "ky1ejs/lm-mods",
-    meta: "Astro · Jun 2025",
+    meta: "Astro",
+    updated: "2025-06-23T18:13:48Z",
   },
 };

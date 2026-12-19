@@ -38,6 +38,31 @@ describe("statusFor", () => {
     expect(statusFor("experiment", recent, now)).toBe("experiment");
   });
 
+  it("shows a quiet project used by a busy repo as in use", () => {
+    const all = {
+      "o/busy": recent,
+      "o/quiet": stale,
+      "o/gone": stats({ archived: true, lastCommit: "2026-10-01T00:00:00Z" }),
+    };
+    const used = (usedBy: string[]) => stats({ ...stale, usedBy });
+    expect(statusFor(undefined, used(["o/busy"]), now, all)).toBe("in-use");
+    expect(statusFor(undefined, used(["o/quiet"]), now, all)).toBe("parked");
+    expect(statusFor(undefined, used(["o/gone"]), now, all)).toBe("parked");
+    expect(statusFor(undefined, used(["o/unknown"]), now, all)).toBe("parked");
+    expect(
+      statusFor(undefined, stats({ ...recent, usedBy: ["o/busy"] }), now, all),
+    ).toBe("active");
+  });
+
+  it("shows a quiet project marked in-use as in use, and a busy one as active", () => {
+    expect(statusFor("in-use", stale, now)).toBe("in-use");
+    expect(statusFor("in-use", stats({}), now)).toBe("in-use");
+    expect(statusFor("in-use", recent, now)).toBe("active");
+    expect(
+      statusFor("in-use", stats({ archived: true, lastCommit: null }), now),
+    ).toBe("archived");
+  });
+
   it("falls back to the frontmatter without GitHub data", () => {
     expect(statusFor(undefined, undefined, now)).toBe("active");
     expect(statusFor("experiment", undefined, now)).toBe("experiment");
@@ -59,7 +84,7 @@ describe("compareStats", () => {
 });
 
 describe("metaFor", () => {
-  it("joins language, stars from five and the month of the last commit", () => {
+  it("joins language and stars from five", () => {
     expect(
       metaFor(
         stats({
@@ -68,7 +93,7 @@ describe("metaFor", () => {
           lastCommit: "2020-10-28T12:00:00Z",
         }),
       ),
-    ).toBe("Swift · 61★ · Oct 2020");
+    ).toBe("Swift · 61★");
     expect(metaFor(stats({ language: "Go", stars: 4 }))).toBe("Go");
     expect(metaFor(stats({}))).toBeUndefined();
   });

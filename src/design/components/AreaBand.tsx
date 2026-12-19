@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Mark } from "./Mark";
 import { Pill } from "./Pill";
 import { Chain, type ChainStep } from "./Chain";
+import { MetaLine } from "./RelativeDate";
 import type { MarkName } from "../marks";
 
 export interface AreaItem {
@@ -13,8 +14,12 @@ export interface AreaItem {
   writing?: boolean;
   /** Accent pill without the writing mark, e.g. an active project. */
   accent?: boolean;
-  /** Short mono line after the title, e.g. "Swift · Mar 2026". */
+  /** Short mono line after the title, e.g. "Swift · 61★". */
   meta?: string;
+  /** Shown relative after `meta`, e.g. "updated 3 weeks ago". */
+  date?: string;
+  /** Word before `date`: "updated", "Posted". */
+  datePrefix?: string;
 }
 
 export interface AreaBandProps {
@@ -94,9 +99,11 @@ export function AreaBand({
                       ) : (
                         <span className="ks-area-item-title">{item.title}</span>
                       )}
-                      {item.meta && (
-                        <span className="ks-meta">{item.meta}</span>
-                      )}
+                      <MetaLine
+                        meta={item.meta}
+                        date={item.date}
+                        datePrefix={item.datePrefix}
+                      />
                     </span>
                     {item.desc && (
                       <p className="ks-area-item-desc">{item.desc}</p>

@@ -49,15 +49,16 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `blog/` - MDX/MD blog posts (frontmatter: title, description?, date, shareImage?, reviewers?, areas?). `areas` lists area IDs (file names in `areas/`); the post shows under each on the home page. An unknown ID fails the build. Projects take the same field
 - `drafts/` - Draft blog posts
 - `areas/` - One file per area on the home page. Layout is content: `display: band | compact`, `order`, `media.layout: side | stack`. An image without `src` renders as a labelled placeholder; photos go in `src/assets/areas/` with `src` relative to the area file. `items` is for things that are neither posts nor projects (a print, say): posts and projects join an area through their own `areas` field. A band lists ranked projects, then posts newest first, then other projects (active first), then `items`
-- `projects/` - One file per project for /projects (group, repo?, activityRepo?, url?, status?, order, highlight?, areas?; optional body becomes a note). `activityRepo` takes the project's stats from a repo that is not linked, such as a private one (Cut uses `cut-watch/cut`). `status` is usually omitted: the shown status comes from GitHub data (Archived when the repo is archived, Parked after six months without a commit, else Active). Set `experiment` or `archived` to override; there is no "shipped". `highlight` ranks a project in the home page's selected work, 1 first; omit it to leave the project off. Two projects with the same rank fail the build. Stats and the sort within a band or group come from `src/data/github.json`
+- `projects/` - One file per project for /projects (group, repo?, activityRepo?, url?, status?, order, highlight?, areas?; optional body becomes a note). `activityRepo` takes the project's stats from a repo that is not linked, such as a private one (Cut uses `cut-watch/cut`). `status` is usually omitted: the shown status comes from GitHub data (Archived when the repo is archived; Active with a commit in six months; In use when quiet but an active repo on the site depends on it; else Parked; see `docs/decisions/0001-project-status.md`). Set `experiment` or `archived` to override, or `in-use` for something you still use that no repo depends on (In use instead of Parked; Active while it has recent commits); there is no "shipped". `highlight` ranks a project in the home page's selected work, 1 first; omit it to leave the project off. Two projects with the same rank fail the build. Stats and the sort within a band or group come from `src/data/github.json`
 
 ### Design system (`/src/design`)
 Framework-agnostic: plain CSS plus React components that only take props and return markup. Astro renders them to HTML at build time, so they ship no JavaScript. Design source: the "kylejs.me design system" canvas on claude.ai.
 - `tokens.ts` - Source of truth for colour, type, space and radius. `tokens.css` declares the same values as `--ks-*` custom properties; `tokens.test.ts` fails if they drift or if a text colour drops below 4.5:1
 - `components.css` - `.ks-*` component classes on the tokens. `prose.css` - post body styles (`.post`)
+- `relative-date.ts` - "3 weeks ago" text for a calendar day, plus the absolute fallback and tooltip formats
 - `marks.ts` - The ten area marks as `{ shape, detail }` paths on a 24 grid
 - `callouts.ts` - Callout types and line icons, shared by the `Callout` component and `hast-callouts.ts`
-- `components/` - Mark, Button, Pill and PillList, Chain, Byline, PostListItem, Callout, AreaCard, AreaBand and MediaPlaceholder, AreaRail, ProjectCard, ProjectItem, Segmented, SiteHeader, SiteFooter, SocialLinks. `index.ts` is the public API
+- `components/` - Mark, Button, Pill and PillList, RelativeDate and MetaLine, Chain, Byline, PostListItem, Callout, AreaCard, AreaBand and MediaPlaceholder, AreaRail, ProjectCard, ProjectItem, Segmented, SiteHeader, SiteFooter, SocialLinks. `index.ts` is the public API
 - `socials.ts` - The social profiles and their brand icons, used by the footer and home page
 - `stories/` - Storybook stories. Storybook shows each story in light and dark: side by side from 900px wide, stacked for stories with `themeLayout: "stack"`
 
@@ -66,7 +67,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 `Site.astro` takes `width="text"` (680px, default) or `width="wide"` (1120px, the home page).
 
 ### Components (`/src/components`)
-- `.astro` components - PageLoader (page prefetch cache and loading skeleton, rendered by `Base.astro`), MermaidDiagram (hydrates Mermaid with `client:idle`), ThemeButton, PostMetadata (renders the design-system Byline), PostHeader, PostFooter, RelativeDateLabel, HeadingLinks (copies a heading's URL when its link is clicked)
+- `.astro` components - PageLoader (page prefetch cache and loading skeleton, rendered by `Base.astro`), MermaidDiagram (hydrates Mermaid with `client:idle`), ThemeButton, PostMetadata (renders the design-system Byline), PostHeader, PostFooter, HeadingLinks (copies a heading's URL when its link is clicked)
 - `.tsx` React components - Mermaid (client:idle), Pill (MDX override, renders the design-system Pill), GitHubRepoCard, DownloadFile, MdxImage
 
 ### Library (`/src/lib`)
@@ -103,7 +104,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Astro Content Collections with Zod schema validation
 - MDX support with custom component overrides (headings, images, mermaid, pills)
 - Reading time estimation
-- Set anything that depends on the reader (relative dates, theme, viewport) before paint: in CSS, or in an inline script beside the element plus an `astro:before-swap` handler on the incoming document (see `RelativeDateLabel.astro` and `Base.astro`). A module script or `astro:after-swap` handler can run after paint, and `pnpm check:layout-shift` fails on the shift
+- Set anything that depends on the reader (relative dates, theme, viewport) before paint: in CSS, or in an inline script beside the element plus an `astro:before-swap` handler on the incoming document (see `Base.astro`). Dates use the design-system `RelativeDate` ("Posted 3 weeks ago", exact day in `datetime` and the tooltip), which a head script in `Base.astro` (`src/lib/relative-date-script.ts`) rewrites as the parser inserts it. A module script or `astro:after-swap` handler can run after paint, and `pnpm check:layout-shift` fails on the shift
 - Safari Reader drops a `div` whose class or id matches words like `link`, `meta` or `share`, or whose text is under 25 characters. Wrap short blocks in a `p` or a custom element instead
 - OG/Twitter metadata per post
 
@@ -126,6 +127,9 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Add `priority` to above-the-fold images, and `sizes` to images narrower than the post column
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
 - About page content in `/content/about/`
+
+# Decisions
+Settled choices are recorded one per file in `docs/decisions/`. Read its `README.md` index and open the records that touch your task; record a new lasting choice there, not in this file.
 
 # Workflow
 When making changes:
