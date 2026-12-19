@@ -44,23 +44,37 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GH_DATA_TOKEN || secrets.GITHUB_TOKEN }}
 
       # Force-pushing replaces an earlier unmerged refresh, if any, so its
-      # open PR picks up the latest data
+      # open PR picks up the latest data. A run changes nothing when its data
+      # matches main's or the open refresh PR's, so a refresh waiting on its
+      # checks isn't pushed again every 6 hours.
       - name: Open a PR if changed
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: github-data
+          FILE: src/data/github.json
         run: |
-          if git diff --quiet -- src/data/github.json; then
+          open_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if git diff --quiet -- "$FILE"; then
+            if [ -n "$open_pr" ]; then
+              gh pr close "$open_pr" --delete-branch --comment "main already has this data."
+            fi
             echo "No changes"
             exit 0
           fi
+          if [ -n "$open_pr" ]; then
+            git fetch --depth=1 origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+            if git diff --quiet "origin/$BRANCH" -- "$FILE"; then
+              echo "PR #$open_pr already has this data"
+              exit 0
+            fi
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/github.json
+          git add "$FILE"
           git commit -m "Update GitHub data"
           git push --force origin "HEAD:refs/heads/$BRANCH"
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+          if [ -z "$open_pr" ]; then
             gh pr create --head "$BRANCH" --base main --title "Update GitHub data" \
-              --body "Scheduled refresh of \`src/data/github.json\` by \`.github/workflows/github-data.yaml\`. It merges itself once main's required checks pass."
+              --body "Scheduled refresh of \`$FILE\` by \`.github/workflows/github-data.yaml\`. It merges itself once main's required checks pass."
           fi
           gh pr merge "$BRANCH" --auto --squash
