@@ -44,7 +44,11 @@ describe("assertCovered", () => {
 
 describe("card art", () => {
   const title = words("Software Factory Primitives");
-  const options = { areas: ["coding" as const], headshot: "src/assets/me.jpg" };
+  // A headshot that doesn't exist: the render only succeeds if art replaces it
+  const options = {
+    areas: ["coding" as const],
+    headshot: "src/assets/missing.jpg",
+  };
 
   it("renders stats and columns in place of the headshot", async () => {
     for (const art of [

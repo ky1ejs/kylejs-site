@@ -12,7 +12,8 @@ const blog = defineCollection({
     shareImage: z.string().optional(),
     /**
      * Art for the generated share card, in place of the headshot (see
-     * src/lib/og-card.tsx). Ignored when the post has a `shareImage`.
+     * src/lib/og-card.tsx). Ignored when the post has a `shareImage`. The
+     * limits are what fits the card; keep labels to a few short words.
      */
     shareArt: z
       .discriminatedUnion("kind", [
@@ -21,7 +22,7 @@ const blog = defineCollection({
           stats: z
             .array(z.object({ value: z.string(), label: z.string() }))
             .min(1)
-            .max(4),
+            .max(3),
         }),
         z.object({
           kind: z.literal("columns"),
@@ -29,12 +30,12 @@ const blog = defineCollection({
             .array(
               z.object({
                 title: z.string(),
-                items: z.array(z.string()).min(1).max(4),
+                items: z.array(z.string()).min(1).max(3),
               }),
             )
             .min(1)
-            .max(4),
-          base: z.array(z.string()).max(6).optional(),
+            .max(3),
+          base: z.array(z.string()).max(4).optional(),
         }),
       ])
       .optional(),

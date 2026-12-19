@@ -115,9 +115,9 @@ async function dataUri(path: string, width: number, height: number) {
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 }
 
-/** Long titles step down so they fit. */
 // Title font size by the longest title (in characters) that fits at it. Art
 // takes width from the title, so its title steps down sooner
+/** Long titles step down so they fit. */
 const TITLE_SIZES: Record<CardArt["kind"] | "headshot", [number, number][]> = {
   headshot: [
     [24, 92],
