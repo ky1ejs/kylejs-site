@@ -43,7 +43,7 @@ const sections = {
 
 <Site
   title="Projects · kylejs"
-  description="Side projects, tools and experiments by Kyle Satti: espresso hardware, iOS apps, developer tooling and a home lab."
+  description="Side projects, tools and experiments by Kyle Satti: coffee hardware, iOS apps, developer tooling and a home lab."
   section="projects"
 >
   <div class="mt-10">
@@ -99,6 +99,7 @@ const sections = {
               repo: p.data.repo,
               url: p.data.url,
               meta: repoMeta(p.data),
+              updated: lastCommitAt(p.data) || undefined,
               dataset: {
                 topic: p.data.group,
                 status: displayStatus(p.data),

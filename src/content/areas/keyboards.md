@@ -11,7 +11,4 @@ media:
     - alt: "My keyboard"
       label: "Photo — the board"
       # src: ../../assets/areas/keyboards-1.jpg
-items:
-  - kind: "Print"
-    title: "Skadis keyboard mount"
 ---

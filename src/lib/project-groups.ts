@@ -1,4 +1,4 @@
-type ProjectGroupId = "espresso" | "apps" | "tools" | "keyboards" | "workshop";
+type ProjectGroupId = "coffee" | "apps" | "tools" | "keyboards" | "workshop";
 
 export interface ProjectGroup {
   id: ProjectGroupId;
@@ -31,8 +31,8 @@ export const projectGroups: ProjectGroup[] = [
     blurb: "Split, ergonomic, and endlessly re-mapped.",
   },
   {
-    id: "espresso",
-    title: "Espresso",
+    id: "coffee",
+    title: "Coffee",
     blurb:
       "A coffee habit that got out of hand. It started with picking a machine, and ended with me writing firmware for it.",
   },
