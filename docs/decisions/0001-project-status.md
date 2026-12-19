@@ -25,7 +25,7 @@ Frontmatter covers what no signal can see, in both directions: `status: in-use` 
 
 ## Freshness, limits and tokens
 
-- The data refreshes nightly (`.github/workflows/github-data.yaml`, 06:17 UTC). When it changed, the job pushes the `github-data` branch and sets its PR to merge once `main`'s required checks pass, since `main`'s protection refuses a direct push; the merge deploys. A status is a day old at most, plus however long that check takes. Dates on the page are relative to the reader's own day, computed in the browser before paint, so a static build never freezes them.
+- The data refreshes every 6 hours (`.github/workflows/github-data.yaml`, at 17 minutes past 00:00, 06:00, 12:00 and 18:00 UTC). When it changed, the job pushes the `github-data` branch and sets its PR to merge once `main`'s required checks pass, since `main`'s protection refuses a direct push; the merge deploys. A status is 6 hours old at most, plus however long that check takes. Dates on the page are relative to the reader's own day, computed in the browser before paint, so a static build never freezes them.
 - Each run makes one GraphQL request for every repo and one REST request per repo for its dependency graph (about 25 calls), far below the 5,000-an-hour limit.
 - The token needs read access to repository contents and metadata, nothing more. Public repos are readable with the workflow's own token; `GH_DATA_TOKEN` adds the private ones named in `activityRepo` (Cut). A repo whose dependency graph is off or unreadable keeps the edges the previous run found, with a warning.
 

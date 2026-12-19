@@ -5,8 +5,10 @@ name: Update GitHub data
 # the github-data branch and sets its PR to merge once main's required checks
 # pass. main's protection refuses a direct push, and the merge deploys the site.
 on:
+  # Every 6 hours. A run whose data matches main's commits nothing and opens
+  # no PR
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -41,8 +43,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_DATA_TOKEN || secrets.GITHUB_TOKEN }}
 
-      # Force-pushing replaces yesterday's unmerged refresh, if any, so its
-      # open PR picks up today's data
+      # Force-pushing replaces an earlier unmerged refresh, if any, so its
+      # open PR picks up the latest data
       - name: Open a PR if changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +61,6 @@ jobs:
           git push --force origin "HEAD:refs/heads/$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
             gh pr create --head "$BRANCH" --base main --title "Update GitHub data" \
-              --body "Nightly refresh of \`src/data/github.json\` by \`.github/workflows/github-data.yaml\`. It merges itself once main's required checks pass."
+              --body "Scheduled refresh of \`src/data/github.json\` by \`.github/workflows/github-data.yaml\`. It merges itself once main's required checks pass."
           fi
           gh pr merge "$BRANCH" --auto --squash
