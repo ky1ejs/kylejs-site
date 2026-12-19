@@ -828,8 +828,11 @@ a.ks-area-item-title:hover {
   list-style: none;
 }
 
+/* Grey text, but the underline in the link's colour by destination, so no
+   link reads as weaker than another (decision 0002) */
 .ks-footer-links a {
   color: var(--ks-ink-2);
+  text-decoration-color: var(--ks-link, currentColor);
 }
 
 
