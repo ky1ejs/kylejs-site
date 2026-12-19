@@ -137,8 +137,8 @@
 
   table {
     width: 100%;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
+    margin-top: 1.75rem;
+    margin-bottom: 1.75rem;
     border-collapse: collapse;
   }
 
@@ -175,9 +175,9 @@
 
   /*
    * Column help in a table header: a ? button whose tooltip spans the table
-   * just under the header row. It shows on hover, on tap (which focuses the
-   * button) and on keyboard focus, with no JavaScript. Hovering the tooltip
-   * keeps it open, since it sits inside .ks-tip.
+   * just under the header row. CSS shows it on hover (which a tap triggers on
+   * touch screens) and on keyboard focus. Hovering the tooltip keeps it open,
+   * since it sits inside .ks-tip. A script in Post.astro closes it on Escape.
    *
    *   Type <span class="ks-tip"><button type="button" class="ks-tip-button"
    *     aria-label="What the Type column means" aria-describedby="tip-type">?</button>
@@ -245,7 +245,7 @@
     }
   }
 
-  .ks-tip:is(:hover, :focus-within) .ks-tip-text {
+  .ks-tip:is(:hover, :focus-within):not([data-dismissed]) .ks-tip-text {
     visibility: visible;
     opacity: 1;
   }
