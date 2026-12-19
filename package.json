@@ -30,9 +30,9 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/lexend": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "mermaid": "^12.4.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -50,21 +50,21 @@
     "@storybook/addon-docs": "10.6.9",
     "@storybook/react-vite": "10.6.9",
     "cspell": "^10.7.0",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-astro": "^3.2.3",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "playwright": "1.66.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "storybook": "10.6.9",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
   "pnpm": {
     "overrides": {
-      "@types/react": "19.3.3",
+      "@types/react": "19.3.4",
       "@types/react-dom": "19.3.0"
     }
   },
