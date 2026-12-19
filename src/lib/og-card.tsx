@@ -15,6 +15,8 @@ const colors = themes.light;
 const PAD = 64;
 // Large enough to make out when a chat app shows the card 300px wide
 const MARK_SIZE = 72;
+// The headshot is the card's focal point, still a face at 300px wide
+const FACE_SIZE = 200;
 
 /**
  * One piece of a card title: a word, or words that stay together. `struck`
@@ -87,9 +89,9 @@ async function dataUri(path: string, width: number, height: number) {
 /** Long titles step down so they fit. */
 function titleSize(title: TitleWord[]): number {
   const length = title.map((w) => w.text).join(" ").length;
-  if (length <= 24) return 96;
-  if (length <= 60) return 80;
-  return 64;
+  if (length <= 24) return 92;
+  if (length <= 60) return 72;
+  return 58;
 }
 
 /** An area mark, drawn as the design system's Mark draws it at full size. */
@@ -117,7 +119,7 @@ export async function renderOgCard(
   { areas, headshot }: { areas: MarkName[]; headshot: string },
 ): Promise<Buffer> {
   assertCovered(card);
-  const face = await dataUri(headshot, 128, 128);
+  const face = await dataUri(headshot, FACE_SIZE * 2, FACE_SIZE * 2);
   const size = titleSize(card.title);
 
   const svg = await satori(
@@ -135,63 +137,81 @@ export async function renderOgCard(
         color: colors.ink,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <img src={face} width={64} height={64} style={{ borderRadius: 32 }} />
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 30, color: colors.accentText }}>
-            Kyle Satti
-          </span>
-          <span
-            style={{
-              fontFamily: "JetBrains Mono",
-              fontSize: 22,
-              color: colors.muted,
-            }}
-          >
-            {ROLE}
-          </span>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <span
-          style={{
-            fontFamily: "JetBrains Mono",
-            fontSize: 24,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            color: colors.accentText,
-          }}
-        >
-          {card.eyebrow}
-        </span>
+      <div style={{ display: "flex", gap: 48 }}>
         <div
           style={{
+            flex: 1,
+            minWidth: 0,
             display: "flex",
-            flexWrap: "wrap",
-            fontSize: size,
-            lineHeight: 1.08,
-            letterSpacing: -1.5,
-            columnGap: size * 0.26,
+            flexDirection: "column",
+            gap: 28,
           }}
         >
-          {card.title.map((word, i) => (
-            <span
-              key={i}
-              style={
-                word.struck
-                  ? {
-                      textDecoration: "line-through",
-                      textDecorationColor: colors.accent,
-                      color: colors.muted,
-                    }
-                  : {}
-              }
-            >
-              {word.text}
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontSize: 34, color: colors.accentText }}>
+              Kyle Satti
             </span>
-          ))}
+            <span
+              style={{
+                fontFamily: "JetBrains Mono",
+                fontSize: 22,
+                color: colors.muted,
+              }}
+            >
+              {ROLE}
+            </span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <span
+              style={{
+                fontFamily: "JetBrains Mono",
+                fontSize: 24,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                color: colors.accentText,
+              }}
+            >
+              {card.eyebrow}
+            </span>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                fontSize: size,
+                lineHeight: 1.08,
+                letterSpacing: -1.5,
+                columnGap: size * 0.26,
+              }}
+            >
+              {card.title.map((word, i) => (
+                <span
+                  key={i}
+                  style={
+                    word.struck
+                      ? {
+                          textDecoration: "line-through",
+                          textDecorationColor: colors.accent,
+                          color: colors.muted,
+                        }
+                      : {}
+                  }
+                >
+                  {word.text}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
+        <img
+          src={face}
+          width={FACE_SIZE}
+          height={FACE_SIZE}
+          style={{
+            flexShrink: 0,
+            borderRadius: FACE_SIZE / 2,
+            border: `6px solid ${colors.accentSoft}`,
+          }}
+        />
       </div>
 
       <div
