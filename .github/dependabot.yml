@@ -14,3 +14,17 @@ updates:
         update-types:
           - minor
           - patch
+
+  # Moves the commit SHAs the workflows pin actions to, and their tag
+  # comments. These PRs always wait for a person: dependabot-auto-merge.yml
+  # skips them.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
