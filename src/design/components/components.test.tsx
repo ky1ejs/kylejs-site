@@ -343,7 +343,7 @@ describe("Segmented", () => {
     );
     expect(out).toContain("<legend");
     expect(out).toContain(
-      '<input type="radio" id="sort-name" name="sort" checked="" value="name"/><label for="sort-name">A–Z</label>',
+      '<input type="radio" id="sort-name" autoComplete="off" name="sort" checked="" value="name"/><label for="sort-name">A–Z</label>',
     );
     expect(out).not.toMatch(/id="sort-activity"[^>]*checked/);
   });
