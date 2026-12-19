@@ -1,7 +1,7 @@
 ---
 title: "Electronics"
 mark: electronics
-order: 3
+order: 5
 display: band
 meta: "ESP32"
 why: "Mostly ESP32: LiPo charging, rotary encoders, and the network and cameras that run the house."

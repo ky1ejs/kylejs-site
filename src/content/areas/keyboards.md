@@ -1,7 +1,7 @@
 ---
 title: "Keyboards"
 mark: keyboards
-order: 4
+order: 3
 display: band
 meta: "Split · ergo"
 why: "A Dactyl and its siblings, remapped more often than is reasonable."
