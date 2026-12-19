@@ -54,6 +54,12 @@ describe("hast-post-links", () => {
     );
   });
 
+  it("keeps an image link's image", () => {
+    const html = postLinks("[![Cover](/cover.png)](/posts/software-factory-primitives)");
+    expect(html).toContain('<img src="/cover.png" alt="Cover"');
+    expect(html).not.toContain("Software Factory Primitives");
+  });
+
   it("keeps link text that is written out", () => {
     expect(postLinks("[my primitives post](/posts/software-factory-primitives)")).toContain(
       '<a href="/posts/software-factory-primitives">my primitives post</a>',

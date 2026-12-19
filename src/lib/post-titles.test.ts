@@ -21,6 +21,7 @@ describe("frontmatterTitle", () => {
     ['title: "Lessons learned: 10 runs, $4k spent"', "Lessons learned: 10 runs, $4k spent"],
     ["title: 'It''s quoted'", "It's quoted"],
     ["title: Plain title # a comment", "Plain title"],
+    ["title: 'Quoted' # a comment", "Quoted"],
   ])("reads %s", (line, title) => {
     expect(frontmatterTitle(`---\n${line}\ndate: 2026-12-19\n---\n\nBody`)).toBe(title);
   });
@@ -55,7 +56,13 @@ describe("fillPostLinkTitles", () => {
   });
 
   it("leaves other links alone", () => {
-    const html = '<a href="/posts/a-post">Written text</a><a data-post-link="gone">Kept</a>';
+    const html = '<a href="/posts/a-post">Written text</a>';
     expect(fillPostLinkTitles(html, titles)).toBe(html);
+  });
+
+  it("fails on a link to a post that no longer exists", () => {
+    expect(() => fillPostLinkTitles('<a data-post-link="gone">Old title</a>', titles)).toThrow(
+      /no post has that ID/,
+    );
   });
 });

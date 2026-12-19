@@ -27,7 +27,10 @@ export function frontmatterTitle(source: string): string | undefined {
   } catch {
     return undefined;
   }
-  if (raw.startsWith("'")) return raw.slice(1, -1).replaceAll("''", "'");
+  if (raw.startsWith("'")) {
+    const quoted = /^'((?:[^']|'')*)'(?:\s+#.*)?$/.exec(raw)?.[1];
+    return quoted?.replaceAll("''", "'");
+  }
   // An unquoted value ends at a comment
   return raw.replace(/\s+#.*$/, "");
 }
@@ -50,11 +53,18 @@ const escapeHtml = (text: string) =>
 // A link that hast-post-links filled in: <a … data-post-link="id" …>Title</a>
 const FILLED_LINK = /(<a\b[^>]*\bdata-post-link="([\w-]+)"[^>]*>)[^<]*(<\/a>)/g;
 
-/** Sets each filled-in post link's text in a built page to the current title. */
+/**
+ * Sets each filled-in post link's text in a built page to the current title.
+ * Throws when a link names a post that no longer exists or whose title can't
+ * be read, which a cached render would otherwise ship.
+ */
 export function fillPostLinkTitles(html: string, titles: Map<string, string>): string {
-  return html.replace(FILLED_LINK, (link, open: string, id: string, close: string) => {
+  return html.replace(FILLED_LINK, (_link, open: string, id: string, close: string) => {
     const title = titles.get(id);
-    return title ? `${open}${escapeHtml(title)}${close}` : link;
+    if (!title) {
+      throw new Error(`A link to /posts/${id} has no text, and no post has that ID`);
+    }
+    return `${open}${escapeHtml(title)}${close}`;
   });
 }
 
