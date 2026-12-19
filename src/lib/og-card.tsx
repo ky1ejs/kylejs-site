@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
+import { marks, type MarkName } from "../design/marks";
 import { themes } from "../design/tokens";
 import { ROLE } from "./og-copy";
 
@@ -12,9 +13,8 @@ export const OG_HEIGHT = 630;
 
 const colors = themes.light;
 const PAD = 64;
-// The photo runs the card's full height on the right, edge to edge, so it
-// still reads when a preview shows the card a few hundred pixels wide
-const PHOTO_WIDTH = 440;
+// Large enough to make out when a chat app shows the card 300px wide
+const MARK_SIZE = 72;
 
 /**
  * One piece of a card title: a word, or words that stay together. `struck`
@@ -23,12 +23,6 @@ const PHOTO_WIDTH = 440;
 export interface TitleWord {
   text: string;
   struck?: boolean;
-}
-
-export interface CardPhoto {
-  path: string;
-  /** Which part to keep when cropping, as an area image's `focus`. */
-  focus: string;
 }
 
 export interface OgCard {
@@ -81,135 +75,139 @@ function loadFonts() {
   return fonts;
 }
 
-async function dataUri(
-  path: string,
-  width: number,
-  height: number,
-  position = "center",
-) {
+async function dataUri(path: string, width: number, height: number) {
   const jpeg = await sharp(path)
     .rotate()
-    .resize({ width, height, fit: "cover", position })
+    .resize({ width, height, fit: "cover" })
     .jpeg({ quality: 80 })
     .toBuffer();
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 }
 
-/** Long titles step down so they fit beside the photo. */
+/** Long titles step down so they fit. */
 function titleSize(title: TitleWord[]): number {
   const length = title.map((w) => w.text).join(" ").length;
-  if (length <= 24) return 80;
-  if (length <= 60) return 64;
-  return 52;
+  if (length <= 24) return 96;
+  if (length <= 60) return 80;
+  return 64;
+}
+
+/** An area mark, drawn as the design system's Mark draws it at full size. */
+function CardMark({ name }: { name: MarkName }) {
+  const stroke = {
+    stroke: colors.accentText,
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  return (
+    <svg width={MARK_SIZE} height={MARK_SIZE} viewBox="0 0 24 24">
+      <path d={marks[name].shape} fill={colors.accentSoft} {...stroke} />
+      <path d={marks[name].detail} fill="none" {...stroke} />
+    </svg>
+  );
 }
 
 /**
- * Renders a card as a JPEG. `photo` fills the right-hand side; `headshot` is
- * the path of the author photo.
+ * Renders a card as a JPEG. `areas` are the marks of the site's areas, shown
+ * in a row along the bottom; `headshot` is the path of the author photo.
  */
 export async function renderOgCard(
   card: OgCard,
-  { photo, headshot }: { photo?: CardPhoto; headshot: string },
+  { areas, headshot }: { areas: MarkName[]; headshot: string },
 ): Promise<Buffer> {
   assertCovered(card);
-  const [face, photoSrc] = await Promise.all([
-    dataUri(headshot, 128, 128),
-    photo && dataUri(photo.path, PHOTO_WIDTH, OG_HEIGHT, photo.focus),
-  ]);
+  const face = await dataUri(headshot, 128, 128);
   const size = titleSize(card.title);
 
   const svg = await satori(
     <div
       style={{
-        width: OG_WIDTH,
-        height: OG_HEIGHT,
+        // Satori sizes the content box, so the padding comes off the size
+        width: OG_WIDTH - PAD * 2,
+        height: OG_HEIGHT - PAD * 2,
+        padding: PAD,
         display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
         backgroundColor: colors.paper,
         fontFamily: "Lexend",
         color: colors.ink,
       }}
     >
-      <div
-        style={{
-          // Satori sizes the content box, so the padding comes off the size
-          width: OG_WIDTH - (photoSrc ? PHOTO_WIDTH : 0) - PAD * 2,
-          height: OG_HEIGHT - PAD * 2,
-          padding: PAD,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <img src={face} width={64} height={64} style={{ borderRadius: 32 }} />
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 30, color: colors.accentText }}>
-              Kyle Satti
-            </span>
-            <span
-              style={{
-                fontFamily: "JetBrains Mono",
-                fontSize: 22,
-                color: colors.muted,
-              }}
-            >
-              {ROLE}
-            </span>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <img src={face} width={64} height={64} style={{ borderRadius: 32 }} />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <span style={{ fontSize: 30, color: colors.accentText }}>
+            Kyle Satti
+          </span>
           <span
             style={{
               fontFamily: "JetBrains Mono",
-              fontSize: 24,
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              color: colors.accentText,
+              fontSize: 22,
+              color: colors.muted,
             }}
           >
-            {card.eyebrow}
+            {ROLE}
           </span>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              fontSize: size,
-              lineHeight: 1.08,
-              letterSpacing: -1.5,
-              columnGap: size * 0.26,
-            }}
-          >
-            {card.title.map((word, i) => (
-              <span
-                key={i}
-                style={
-                  word.struck
-                    ? {
-                        textDecoration: "line-through",
-                        textDecorationColor: colors.accent,
-                        color: colors.muted,
-                      }
-                    : {}
-                }
-              >
-                {word.text}
-              </span>
-            ))}
-          </div>
         </div>
-
-        <span style={{ fontSize: 34, color: colors.accent }}>kylejs.me</span>
       </div>
 
-      {photoSrc && (
-        <img
-          src={photoSrc}
-          width={PHOTO_WIDTH}
-          height={OG_HEIGHT}
-          style={{ objectFit: "cover" }}
-        />
-      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <span
+          style={{
+            fontFamily: "JetBrains Mono",
+            fontSize: 24,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: colors.accentText,
+          }}
+        >
+          {card.eyebrow}
+        </span>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            fontSize: size,
+            lineHeight: 1.08,
+            letterSpacing: -1.5,
+            columnGap: size * 0.26,
+          }}
+        >
+          {card.title.map((word, i) => (
+            <span
+              key={i}
+              style={
+                word.struck
+                  ? {
+                      textDecoration: "line-through",
+                      textDecorationColor: colors.accent,
+                      color: colors.muted,
+                    }
+                  : {}
+              }
+            >
+              {word.text}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <span style={{ fontSize: 34, color: colors.accent }}>kylejs.me</span>
+        <div style={{ display: "flex", gap: 22 }}>
+          {areas.map((name) => (
+            <CardMark key={name} name={name} />
+          ))}
+        </div>
+      </div>
     </div>,
     { width: OG_WIDTH, height: OG_HEIGHT, fonts: await loadFonts() },
   );

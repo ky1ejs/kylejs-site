@@ -9,7 +9,7 @@ describe("renderOgCard", () => {
     const jpeg = await renderOgCard(
       { eyebrow: "Writing · Dec 2026", title: words("Ça marche, naïve café") },
       {
-        photo: { path: "src/assets/me.jpg", focus: "center" },
+        areas: ["coding", "coffee"],
         headshot: "src/assets/me.jpg",
       },
     );
