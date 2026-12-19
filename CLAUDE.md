@@ -133,6 +133,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
 - Run `pnpm images:optimize` on new photos before committing: phone photos carry GPS and are 4,000px+, and `pnpm check:source-images` fails CI on either
 - Charts and diagrams go in the post as inline SVG with `role="img"` and an `aria-label`, coloured with `currentColor` and `var(--ks-accent)` so they follow the theme. Put a blank line before the SVG, start it at the beginning of a line, end the `<svg …>` opening tag's line straight after its `>`, and keep blank lines out of it, or Markdown wraps it in a paragraph and smart punctuation rewrites its text (`src/lib/post-svg.test.ts` checks this). Faded labels (any `fill-opacity` below 0.8 on the text or its group) render in `--ks-ink-2` for contrast (`prose.css`), and reading time skips SVG
+- To explain a table column, put a `?` tooltip in its header cell: the `.ks-tip` markup in the comment in `prose.css` (one line, since it sits in a Markdown table cell). It opens on hover, tap or keyboard focus, with no JavaScript
 - Link to another post as `[](/posts/<id>)` so the link shows its current title (see `hast-post-links.ts`)
 - About page content in `/content/about/`
 
