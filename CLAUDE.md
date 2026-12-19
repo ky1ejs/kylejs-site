@@ -131,6 +131,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - Add `priority` to above-the-fold images, and `sizes` to images narrower than the post column
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
 - Run `pnpm images:optimize` on new photos before committing: phone photos carry GPS and are 4,000px+, and `pnpm check:source-images` fails CI on either
+- Charts and diagrams go in the post as inline SVG with `role="img"` and an `aria-label`, coloured with `currentColor` and `var(--ks-accent)` so they follow the theme. End the `<svg …>` opening tag's line straight after its `>` and keep blank lines out of the SVG, or Markdown wraps it in a paragraph and smart punctuation rewrites its text. Faded labels (`fill-opacity` 0.35 to 0.7) render in `--ks-muted` for contrast (`prose.css`), and reading time skips SVG
 - About page content in `/content/about/`
 
 # Decisions

@@ -109,6 +109,32 @@
     }
   }
 
+  /*
+   * Faded labels in an inline SVG chart (role="img") use the muted token
+   * instead of their lowered opacity, so the text keeps 4.5:1 in both themes.
+   * Shapes keep their opacity.
+   */
+  svg[role="img"] text:is(
+      [fill-opacity="0.35"],
+      [fill-opacity="0.45"],
+      [fill-opacity="0.5"],
+      [fill-opacity="0.55"],
+      [fill-opacity="0.6"],
+      [fill-opacity="0.7"]
+    ),
+  svg[role="img"] :is(
+      [fill-opacity="0.35"],
+      [fill-opacity="0.45"],
+      [fill-opacity="0.5"],
+      [fill-opacity="0.55"],
+      [fill-opacity="0.6"],
+      [fill-opacity="0.7"]
+    )
+    text {
+    fill: var(--ks-muted);
+    fill-opacity: 1;
+  }
+
   table {
     width: 100%;
     margin-top: 0.75rem;
