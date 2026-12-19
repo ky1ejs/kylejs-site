@@ -48,7 +48,7 @@ const MONO_SUBSETS = ["latin", "latin-ext"];
  * Additional), and general punctuation and currency. Anything else would
  * render as an empty box, so a card with it fails the build instead.
  */
-const COVERED = /^[\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF]*$/u;
+const COVERED = /^[\u0020-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF]*$/u;
 
 export function assertCovered(card: OgCard): void {
   const text = [card.eyebrow, ...card.title.map((w) => w.text)].join(" ");
@@ -150,7 +150,7 @@ export async function renderOgCard(
 ): Promise<Buffer> {
   assertCovered(card);
   const tiles = await layoutTiles(photos.slice(0, 3));
-  const [face, ...srcs] = await Promise.all([
+  const [face, ...tileSources] = await Promise.all([
     dataUri(headshot, 112, 112),
     ...tiles.map((t) =>
       dataUri(t.photo.path, t.width * 2, t.height * 2, t.photo.focus),
@@ -160,7 +160,7 @@ export async function renderOgCard(
   const tile = (i: number) => (
     <img
       key={i}
-      src={srcs[i]}
+      src={tileSources[i]}
       width={tiles[i].width}
       height={tiles[i].height}
       style={{ borderRadius: 20, objectFit: "cover" }}
