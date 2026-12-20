@@ -11,9 +11,9 @@ shareArt:
     - { value: "47 PRs", label: merged in 24 hours }
 ---
 
-Agentic development is ending 2026 right where it started: everyone is once again obssessed with spec driven development and automnomous loops.
+Agentic development is ending 2026 right where it started: everyone is once again obsessed with spec-driven development and autonomous loops.
 
-At the beginning of 2026, software factories were grabbing tons of attention but largely generated slop. Now, models have gotten so much better and our understanding of using them and supporting them with the right tools has improved significantly. This had made running software factories a realistic possibility rather than a fun experiment.
+At the beginning of 2026, software factories were grabbing tons of attention but largely generated slop. Now, models have gotten so much better and our understanding of using them and supporting them with the right tools has improved significantly. This has made running software factories a realistic possibility rather than a fun experiment.
 
 Over about four weeks, I let agents build software for me from start to finish. The first time was two chat messages and a 39-hour session on Cut, my app for rating films and TV. Then I wrote an agent loop ([kstack agent-loop](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)). One agent turns a goal into tasks, author agents write the code, and a [cold reviewer](https://github.com/ky1ejs/kstack/tree/main/plugins/cold-review) that never sees the author's reasoning tries to break each pull request. A script merges only what passes review and CI. I ran the loop nine more times, on a Mac app, an iOS mail client and my home server's CI. This post covers what those ten runs built, how effective it is, what it costs and what I learned.
 

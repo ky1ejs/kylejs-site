@@ -14,17 +14,13 @@ shareArt:
 
 ## What is a software factory?
 
-Agentic development is ending 2026 right where it started: everyone is once again obssessed with spec driven development and automnomous loops.
+Early in 2026, software factories got plenty of attention and produced mostly slop. By the end of the year, better models and better tooling around them have turned them into something you can actually run, so it's worth being precise about what one is.
 
-At the beginning of 2026, software factories were grabbing tons of attention but largely generated slop. Now, models have gotten so much better and our understanding of using them and supporting them with the right tools has improved significantly. This had made running software factories a realistic possibility rather than a fun experiment.
+A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans setting the goals and signing off at a few gates. Agents plan and split the work, others build it in parallel, a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
-A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents), ships software out, with humans setting the goals and sometimes signing off at a few gates.
+Mine keeps the lights on. A "dark factory" runs with no human input at all: Dex Horthy told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a lit factory. A review finding goes straight back to the author agent, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
 
-Work moves through stages much like an assembly line: agents plan and split the work into tasks, others build those tasks in parallel, a separate agent reviews each change, and what happens in production feeds back into the next plan. Generating code is the easy part. The hard part is making sure what comes out is correct, which is what most of the primitives below are for.
-
-Mine keeps the lights on. Some people have tried a "dark factory", named after factories run entirely by robots with the lights off, where no human gives any input. Dex Horthy told Gergely Orosz that he built one that worked for a few months, until the codebase got too complex to understand and its bugs couldn't be fixed. I'd rather run dark loops inside a lit factory: when the reviewer finds a problem it goes straight back to the author agent without waiting on me, and a red build on main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
-
-Is that really a factory, or just better developer tooling? Gergely (The Pragmatic Engineer's) asks exactly this in [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when Bob Bemer described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That's the part I think makes it a factory rather than a pile of tools: my loop records what each run costs, its review rounds and idle time, and where it got in its own way, and that shows me what to fix in the loop next (see [Telemetry and retros](#9-telemetry-and-retros)).
+Is that a factory, or just better developer tooling? Gergely asks exactly this in [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). Bob Bemer's 1968 definition answers it for me: a factory has "measures and controls for productivity and quality", and keeps records for costing and scheduling so it can estimate from past work. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
 
 My bet is that four main components make a software factory:
 
