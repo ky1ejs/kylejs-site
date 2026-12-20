@@ -108,6 +108,39 @@
     height: auto;
   }
 
+  /* Screenshots in a <figure class="ks-screens">: several in one paragraph sit
+     side by side, so a pair of phone screens doesn't fill a phone each. A
+     border keeps a light screenshot apart from the page. */
+  .ks-screens {
+    margin: 2rem 0;
+  }
+
+  .ks-screens p {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .ks-screens img {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid var(--ks-rule);
+    border-radius: 0.5rem;
+  }
+
+  .ks-screens.narrow img {
+    flex: 0 1 22rem;
+  }
+
+  .ks-screens figcaption {
+    margin-top: 0.5rem;
+    color: var(--ks-ink-2);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
   /* Only with scripts on: the inline onload that adds img-loaded is a script */
   @media (scripting: enabled) {
     img.img-loading {

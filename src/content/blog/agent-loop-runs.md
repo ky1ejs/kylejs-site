@@ -95,6 +95,27 @@ In [PR Bar](https://github.com/ky1ejs/pr-bar) and [Pillar](https://github.com/ky
 - **Refactoring an iOS app and backend contract** ([Pillar](https://github.com/ky1ejs/pillar), runs 7 and 8). One [OpenAPI](https://github.com/OAI/OpenAPI-Specification) document that generates both the Go server and the Swift client. CI that tests only what a change touches, and dead code checks for Go ([deadcode](https://go.dev/blog/deadcode)) and iOS ([Periphery](https://github.com/agoodkind/periphery)). Faster UI tests: the inbox tests went from 251 seconds to under 45.
 - **Updating my macOS CI to be multi-project rather than single** ([homelab](https://github.com/ky1ejs/homelab), run 9). [A design record](https://github.com/ky1ejs/homelab/blob/main/mac/ci/DESIGN.md), a config of which repos share the Mac Studio, a runner per repo or organisation, and the scheduler's core. All of it is tested against stand-ins, not yet on the real machine.
 
+<figure class="ks-screens">
+
+![Cut's Discover tab, with popular films and suggested people to follow](../../assets/posts/images/agent-loop/cut-1.png) ![A film page in Cut, with its Cut, Rotten Tomatoes and Letterboxd ratings, and buttons to add it to a watchlist or a list, rate it or share it](../../assets/posts/images/agent-loop/cut-2.png)
+
+<figcaption>Cut on iPhone, with demo data.</figcaption>
+</figure>
+
+<figure class="ks-screens narrow">
+
+![PR Bar's menu bar list: three pull requests waiting on a review and three of my own, each with its checks, review state and age](../../assets/posts/images/agent-loop/pr-bar-popover.png)
+
+<figcaption>PR Bar, with the made-up repos from its README.</figcaption>
+</figure>
+
+<figure class="ks-screens">
+
+![Pillar's inbox, with four conversations and unread dots](../../assets/posts/images/agent-loop/pillar-inbox.png) ![A thread in Pillar, with two replies about lunch on Friday](../../assets/posts/images/agent-loop/pillar-thread.png)
+
+<figcaption>Pillar on iPhone, running against its fake mail server.</figcaption>
+</figure>
+
 ## How well did the loop do?
 
 - **Nothing has been reverted.** None of the 154 pull requests has been reverted in any of the four repos.

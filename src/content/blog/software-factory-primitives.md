@@ -176,7 +176,21 @@ When you're running at loop speed, with 3+ sub-agents working on separate tasks,
 
 So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of [Jira](https://www.atlassian.com/software/jira) or [Linear](https://linear.app)).
 
+<figure class="ks-screens">
+
+![Orca's decisions page: three questions waiting on me, each asked by the loop and blocking one task](../../assets/posts/images/agent-loop/orca-decisions.png)
+
+<figcaption>Decisions waiting on me in Orca, in a demo workspace.</figcaption>
+</figure>
+
 When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its sub-agents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
+
+<figure class="ks-screens">
+
+![One decision in Orca: the question, its background, three options with the loop's recommendation, a box for my answer, and the task waiting on it](../../assets/posts/images/agent-loop/orca-decision.png)
+
+<figcaption>One decision: the background, the options with the loop's pick and why, and the task that waits on it.</figcaption>
+</figure>
 
 <svg id="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
@@ -288,6 +302,13 @@ We went through Decisions in the section above which are one of the four foundat
 **Why:** small pieces are easier to review, easier to run side by side and cheaper to throw away. And some work has to wait for other work. Without a task dependency graph you either run everything one at a time or let agents trip over each other.
 
 **What:** the loop breaks the goal into tasks of under about 400 changed lines, sized small or large, each with its own acceptance criteria. Each task is an item in the work tracker, under a goal item, and dependencies are real links between them. Only code dependencies count. Two tasks that touch the same files aren't a dependency: they run together and sort it out at merge. Before any author starts, a cold reviewer reads the task list the same way it reads a pull request, because a bad split costs more than any single bad PR. Then the loop reads the plan for anything only I can answer and asks me all of it up front, so I'm not pulled in halfway through.
+
+<figure class="ks-screens">
+
+![A goal in Orca shown as a graph: five tasks, each linked to the tasks it blocks, leading up to the goal](../../assets/posts/images/agent-loop/orca-goal.png)
+
+<figcaption>A goal and its tasks in Orca. The links say which task blocks which.</figcaption>
+</figure>
 
 ### 3. Acceptance criteria and evidence requirements
 
