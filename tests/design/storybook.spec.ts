@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -21,6 +21,11 @@ const stories = Object.values(index.entries).filter((e) => e.type === "story");
 // random. `a11y.manual` turns the addon's scan off; the panel in
 // `pnpm storybook` keeps it.
 const STORYBOOK_AXE = /\/assets\/axe-[^/]*\.js$/;
+// The guard below watches for this chunk, so it would check nothing if a
+// Storybook or Vite upgrade renamed it: fail then, and update the pattern
+if (!readdirSync("storybook-static/assets").some((file) => STORYBOOK_AXE.test(`/assets/${file}`))) {
+  throw new Error("No axe-*.js chunk in storybook-static/assets: point STORYBOOK_AXE at the a11y addon's axe chunk");
+}
 
 async function openStory(page: Page, id: string, theme: "light" | "dark" | "both") {
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};a11y.manual:!true`);
