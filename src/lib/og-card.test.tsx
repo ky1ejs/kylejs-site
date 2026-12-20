@@ -54,6 +54,15 @@ describe("card art", () => {
     for (const art of [
       { kind: "stats", stats: [{ value: "154", label: "pull requests" }] },
       { kind: "steps", steps: ["Plan", "Run"], caption: "Two stages" },
+      {
+        kind: "steps",
+        steps: [
+          "Decisions",
+          "Code health",
+          "Review and merge",
+          "Feedback intake",
+        ],
+      },
     ] as const) {
       const jpeg = await renderOgCard(
         { eyebrow: "Writing", title, art: structuredClone(art) as never },

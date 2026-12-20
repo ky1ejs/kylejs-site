@@ -5,11 +5,12 @@ date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
   kind: steps
-  caption: Nine primitives, three stages
+  caption: Four main components
   steps:
-    - Plan
-    - Run
-    - Ship and learn
+    - Decisions
+    - Code health
+    - Review and merge
+    - Feedback intake
 ---
 
 ## What is a software factory?
