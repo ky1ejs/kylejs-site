@@ -85,7 +85,7 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 - `hast-heading-marks.ts` - Wraps each h2's content in `<span class="heading-mark">` for the highlighter style
 - `hast-heading-links.ts` - Adds a copy-link anchor beside each heading with an ID (React components in MDX overrides are never hydrated, so this is done at build time)
 - `hast-footnote-ref-separators.ts` - Comma between adjacent footnote refs
-- `hast-table-scroll.ts` - Wraps each table in a focusable `.table-scroll` box (`prose.css`), so a table wider than a phone scrolls sideways on its own instead of the page. On narrow screens a column's `?` tooltip shows pinned to the bottom of the screen
+- `hast-table-scroll.ts` - Wraps each table in a focusable `.table-scroll` box (`prose.css`) named after the heading above it, so a table wider than a phone scrolls sideways on its own instead of the page. On narrow screens a column's `?` tooltip shows pinned to the bottom of the screen
 - `hast-mermaid-blocks.ts` - Mermaid code block → `<Mermaid>` component in MDX (needs `mermaid` in `syntaxHighlight.excludeLangs`)
 
 ### About Content (`/content/about`)

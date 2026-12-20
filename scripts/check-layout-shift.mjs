@@ -133,7 +133,8 @@ function describe(shifts) {
 async function pageOverflow(page) {
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
-    if (document.documentElement.scrollWidth <= width) return [];
+    // 1px of slack for subpixel rounding, here and per element below
+    if (document.documentElement.scrollWidth <= width + 1) return [];
     // Inside a box that scrolls or clips, sticking out doesn't widen the page
     const clipped = (el) => {
       for (

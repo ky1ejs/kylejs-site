@@ -50,36 +50,52 @@ describe("hast-post-links", () => {
   });
 
   it("fills an empty post link with a fragment", () => {
-    expect(postLinks("[](/posts/software-factory-primitives#foundations)")).toContain(
-      ">Software Factory Primitives</a>",
-    );
+    expect(
+      postLinks("[](/posts/software-factory-primitives#foundations)"),
+    ).toContain(">Software Factory Primitives</a>");
   });
 
   it("keeps an image link's image", () => {
-    const html = postLinks("[![Cover](/cover.png)](/posts/software-factory-primitives)");
+    const html = postLinks(
+      "[![Cover](/cover.png)](/posts/software-factory-primitives)",
+    );
     expect(html).toContain('<img src="/cover.png" alt="Cover"');
     expect(html).not.toContain("Software Factory Primitives");
   });
 
   it("keeps link text that is written out", () => {
-    expect(postLinks("[my primitives post](/posts/software-factory-primitives)")).toContain(
+    expect(
+      postLinks("[my primitives post](/posts/software-factory-primitives)"),
+    ).toContain(
       '<a href="/posts/software-factory-primitives">my primitives post</a>',
     );
   });
 
   it("fails on an empty link to a post that doesn't exist", () => {
-    expect(() => postLinks("[](/posts/no-such-post)")).toThrow(/no post has that ID/);
+    expect(() => postLinks("[](/posts/no-such-post)")).toThrow(
+      /no post has that ID/,
+    );
   });
 });
 
 describe("hast-table-scroll", () => {
+  const tables = (markdown: string) =>
+    markdownToHtml(markdown, { hastPlugins: [hastTableScroll] }).html;
+  const table = "| a | b |\n| - | - |\n| 1 | 2 |";
+
   it("wraps a table in a focusable box that scrolls sideways", () => {
-    const html = markdownToHtml("| a | b |\n| - | - |\n| 1 | 2 |", {
-      hastPlugins: [hastTableScroll],
-    }).html;
+    const html = tables(table);
     expect(html).toMatch(
-      /^<div class="table-scroll" tabindex="0" role="region" aria-label="[^"]+"><table>/,
+      /^<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>/,
     );
     expect(html.trim()).toMatch(/<\/table><\/div>$/);
+  });
+
+  it("names each box after its heading, numbered when the heading has several", () => {
+    const html = tables(
+      `## Costs\n\n${table}\n\n## Runs\n\n${table}\n\nText\n\n${table}`,
+    );
+    const names = [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+    expect(names).toEqual(["Costs", "Runs, table 1", "Runs, table 2"]);
   });
 });
