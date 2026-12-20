@@ -197,8 +197,12 @@ function StatsArt({ stats }: { stats: { value: string; label: string }[] }) {
   );
 }
 
-/** A few numbered steps, one large box each, under an optional caption. */
+/**
+ * A few numbered steps, one large box each, under an optional caption. Four
+ * steps get smaller boxes so they fit the card's height.
+ */
 function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
+  const compact = steps.length > 3;
   return (
     <div
       style={{
@@ -206,7 +210,7 @@ function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
-        gap: 14,
+        gap: compact ? 10 : 14,
       }}
     >
       {caption ? (
@@ -227,11 +231,11 @@ function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
             display: "flex",
             alignItems: "center",
             gap: 20,
-            padding: "18px 24px",
+            padding: compact ? "12px 22px" : "18px 24px",
             border: `3px solid ${colors.rule}`,
             borderRadius: 16,
             backgroundColor: colors.surface,
-            fontSize: 44,
+            fontSize: compact ? 34 : 44,
             lineHeight: 1.1,
             letterSpacing: -1,
           }}
@@ -239,7 +243,7 @@ function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
           <span
             style={{
               fontFamily: "JetBrains Mono",
-              fontSize: 32,
+              fontSize: compact ? 28 : 32,
               color: colors.accentText,
             }}
           >
