@@ -5,7 +5,7 @@ date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
   kind: steps
-  caption: Four main components
+  caption: Most pivotal components
   steps:
     - Decisions
     - Code health
@@ -23,12 +23,17 @@ Mine keeps the lights on. A "dark factory", named after factories run entirely b
 
 Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when Bob Bemer described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
 
-My bet is that four main components make a software factory:
+My bet is that the four below are the most pivotal and consequential components of a software factory:
 
 1. **Decisions and judgement routing from humans.** How can their attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
 2. **Code health monitoring and auto-fixing.** ([Watching main and rollback](#7-watching-main-and-rollback))
 3. **Gold standard automated review and PR merging.** ([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
 4. **Insights and feedback gathered into the front of the loop**, for agents and humans to groom into new loop starts. ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros))
+
+For a company at scale, I think two more are important:
+
+5. **Great spec and strategy governance and retrieval.** Without this, the scale of changes will get out of congruency, which was the dark factory pitfall. ([Specs and strategy](#specs-and-strategy))
+6. **A few orchestrating agents who bring continuity to the end-to-end flow.** Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
 
 ## My experiments with software factory / loops
 
