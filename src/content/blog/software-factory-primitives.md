@@ -189,7 +189,7 @@ When the loop is running, I get notified by email from Orca about decisions that
 
 ![One decision in Orca: the question, its background, three options with the loop's recommendation, a box for my answer, and the task waiting on it](../../assets/posts/images/agent-loop/orca-decision.png)
 
-<figcaption>One decision: the background, the options with the loop's pick and why, and the task that waits on it.</figcaption>
+<figcaption>One decision: the background, the options with the loop’s pick and why, and the task that waits on it.</figcaption>
 </figure>
 
 <svg id="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">

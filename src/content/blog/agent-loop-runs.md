@@ -111,7 +111,7 @@ In [PR Bar](https://github.com/ky1ejs/pr-bar) and [Pillar](https://github.com/ky
 
 <figure class="ks-screens">
 
-![Pillar's inbox, with four conversations and unread dots](../../assets/posts/images/agent-loop/pillar-inbox.png) ![A thread in Pillar, with two replies about lunch on Friday](../../assets/posts/images/agent-loop/pillar-thread.png)
+![Pillar's inbox, with four conversations and unread dots](../../assets/posts/images/agent-loop/pillar-inbox.png) ![A thread in Pillar: a message about lunch on Friday and one reply](../../assets/posts/images/agent-loop/pillar-thread.png)
 
 <figcaption>Pillar on iPhone, running against its fake mail server.</figcaption>
 </figure>
