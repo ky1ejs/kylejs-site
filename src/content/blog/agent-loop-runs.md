@@ -12,7 +12,7 @@ shareArt:
 ---
 
 > [!NOTE] Read with its companion post
-> This post is about what my agent loop built over ten runs and what it cost. What the loop is made of, piece by piece, is in [](/posts/software-factory-primitives).
+> This post is about what ten software factory runs built and what they cost. What my agent loop is made of, piece by piece, is in [](/posts/software-factory-primitives).
 
 Agentic development is ending 2026 right where it started: everyone is once again obsessed with [spec-driven development](/posts/multi-agent-spec-review) and autonomous loops.
 
