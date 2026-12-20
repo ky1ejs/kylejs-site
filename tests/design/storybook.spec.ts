@@ -23,7 +23,7 @@ const stories = Object.values(index.entries).filter((e) => e.type === "story");
 const STORYBOOK_AXE = /\/assets\/axe-[^/]*\.js$/;
 
 async function openStory(page: Page, id: string, theme: "light" | "dark" | "both") {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};a11y.manual:!true`);
   await page.locator("#storybook-root > *").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
 }
