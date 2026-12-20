@@ -44,7 +44,7 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
 ### `agent-loop`
 *[See here in kstack](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)*
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="100%" role="img" aria-label="The loop: plan, run, ship and learn, with signals feeding back into the plan. You can be asked for a decision at any stage." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg id="lp-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="100%" role="img" aria-label="The loop: plan, run, ship and learn, with signals feeding back into the plan. You can be asked for a decision at any stage." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="lp-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="lp-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -81,11 +81,11 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
   </g>
   <g class="ks-motion" aria-hidden="true">
     <g fill="var(--ks-accent)" fill-opacity="0.08" stroke="var(--ks-accent)" stroke-width="2.5">
-      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
-      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
-      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
+      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
+      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
+      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
     </g>
-    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
+    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="2" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
   </g>
 </svg>
 
@@ -175,7 +175,7 @@ So, I moved decisions out of the chat and into my work management tool, [Orca](h
 
 When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its sub-agents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg id="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="dc-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="dc-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -229,11 +229,11 @@ When the loop is running, I get notified by email from Orca about decisions that
     <text x="560" y="190" text-anchor="middle">answer</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
-    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
-    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
+    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
+    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
   </g>
 </svg>
 
@@ -294,7 +294,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 ## 🏃 Run the work
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="100%" role="img" aria-label="Run: a parent agent keeps three tasks running at once, and a blocked task hands its slot to the next. Each goes from an author to a cold review, round by round, through a merge gate into main, which the loop watches." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg id="rn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="100%" role="img" aria-label="Run: a parent agent keeps three tasks running at once, and a blocked task hands its slot to the next. Each goes from an author to a cold review, round by round, through a merge gate into main, which the loop watches." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="rn-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="rn-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -327,9 +327,9 @@ We went through Decisions in the section above which are one of the four foundat
     <text x="60" y="288" fill-opacity="0.55">Three tasks at once, each on its own branch and worktree</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="indefinite" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="indefinite" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="2" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
   </g>
 </svg>
 

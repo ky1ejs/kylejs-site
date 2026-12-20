@@ -292,6 +292,12 @@
     }
   }
 
+  @media print {
+    .ks-motion {
+      display: none;
+    }
+  }
+
   /* Column lines between cells, so wide tables read down as well as across */
   :is(th, td) + :is(th, td) {
     border-left: 1px solid var(--ks-rule);
