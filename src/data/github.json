@@ -4,7 +4,7 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-19T19:50:30Z",
+    "lastCommit": "2026-12-20T17:53:09Z",
     "commits90d": 82,
     "usedBy": []
   },
@@ -22,8 +22,8 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-12T00:09:40Z",
-    "commits90d": 43,
+    "lastCommit": "2026-12-20T14:18:57Z",
+    "commits90d": 44,
     "usedBy": [
       "cut-watch/cut"
     ]
