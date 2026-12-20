@@ -11,7 +11,7 @@ shareArt:
     - { value: "47 PRs", label: merged in 24 hours }
 ---
 
-Agentic development is ending 2026 right where it started: everyone is once again obsessed with spec-driven development and autonomous loops.
+Agentic development is ending 2026 right where it started: everyone is once again obsessed with [spec-driven development](/posts/multi-agent-spec-review) and autonomous loops.
 
 At the beginning of 2026, software factories were grabbing tons of attention but largely generated slop. Now, models have gotten so much better and our understanding of using them and supporting them with the right tools has improved significantly. This has made running software factories a realistic possibility rather than a fun experiment.
 
