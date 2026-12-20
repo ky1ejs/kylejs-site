@@ -19,9 +19,9 @@ Early in 2026, software factories got plenty of attention and produced mostly sl
 
 A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans setting the goals and sometimes signing off at a few gates. Agents plan and split the work, others build it in parallel, a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
-Mine keeps the lights on. A "dark factory", named after factories run entirely by robots with the lights off, runs with no human input at all. Dex Horthy told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a lit factory. A review finding goes straight back to the author agent without waiting on me, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
+Mine keeps the lights on. A "dark factory", named after [factories run entirely by robots with the lights off](https://en.wikipedia.org/wiki/Lights_out_(manufacturing)), runs with no human input at all. [Dex Horthy](https://www.heavybit.com/library/podcasts/high-leverage/ep-12-the-limits-of-lights-out-coding-with-dexter-horthy) told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a [lit factory](https://addyosmani.com/blog/software-factories/). A review finding goes straight back to the author agent without waiting on me, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
 
-Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when Bob Bemer described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
+Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
 
 My bet is that the four below are the most pivotal and consequential components of a software factory:
 
@@ -37,7 +37,7 @@ For a company at scale, I think two more are important:
 
 ## My experiments with software factory / loops
 
-I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, one macOS app and a handful of services running in my homelab) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
+I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, [Cut](https://cut.watch) and [Pillar](https://github.com/ky1ejs/pillar); one macOS app, [PR Bar](https://github.com/ky1ejs/pr-bar); and a handful of services running in my [homelab](https://github.com/ky1ejs/homelab)) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
 
 You can read a deep dive of my runs so far with my loop in this post: [](/posts/agent-loop-runs).
 
@@ -163,7 +163,7 @@ Decisions are a record of something an agent cannot move forward without your di
 
 When you're running at loop speed, with 3+ sub-agents working on separate tasks, progress floods into the agent session non-stop. Each question and its context get buried, so finding and managing decisions in the scrollback becomes hard work.
 
-So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of Jira or Linear).
+So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of [Jira](https://www.atlassian.com/software/jira) or [Linear](https://linear.app)).
 
 When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its sub-agents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
 
@@ -225,7 +225,7 @@ When the loop is running, I get notified by email from Orca about decisions that
 Decisions have become my judgement router – this is where I give the most value to my efforts across all my loops. It also naturally creates a log of all our past reasoning, which is gold for future product changes, bug fixing efforts and more.
 
 **How the loop handles them:**
-- **Where they live:** The work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's adapters define how Decisions are stored and managed.
+- **Where they live:** The work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's [adapters](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop/skills/agent-loop/trackers) define how [Decisions](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/DECISIONS.md) are stored and managed.
 - **No repeats:** before raising a decision, an agent checks the open ones. If one already asks the same thing, it adds its task to that one.
 - **Up front:** when the loop takes a goal, it asks everything only I can answer in one batch, so I'm not pulled in halfway through.
 - **Waiting:** the task that waits gives up its slot. The loop checks for my answer less often the longer it waits, and stops once my answer is the only thing left.
@@ -263,7 +263,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **Why:** a loop with a vague goal stops when it runs out of ideas, not when the work is done. It also can't tell me whether the work did anything.
 
-**What:** I can hand the loop a sentence, a doc or a work tracker item. It fills in a goal file from a template and asks me only for what it can't work out itself, in one batch, with a draft answer for each so I can mostly say yes. The goal file holds the done criteria and the limits for the run, like whether it may revert a commit on main.
+**What:** I can hand the loop a sentence, a doc or a work tracker item. It fills in a goal file from [a template](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/GOAL.template.md) and asks me only for what it can't work out itself, in one batch, with a draft answer for each so I can mostly say yes. The goal file holds the done criteria and the limits for the run, like whether it may revert a commit on main.
 
 ### 2. Decomposition into a task graph
 
@@ -275,7 +275,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **Why:** "done" from an agent means nothing unless it says how it knows. And when I check on a run from my phone, a screenshot tells me more than a diff, so PRs should carry screenshots, GIFs or video for whoever is overseeing the work.
 
-**What:** every criterion names how it will be checked. Every PR carries an evidence table, one row per criterion and how it was verified, and a "Not verified" list for anything it couldn't check. The reviewer reads the criteria, never the author's reasoning, and reruns every row of the evidence table itself, so the table is checked rather than taken on the author's word. Every repo uses the same PR template, so the evidence is always laid out the same way.
+**What:** every criterion names how it will be checked. Every PR carries an evidence table, one row per criterion and how it was verified, and a "Not verified" list for anything it couldn't check. The reviewer reads the criteria, never the author's reasoning, and reruns every row of the evidence table itself, so the table is checked rather than taken on the author's word. Every repo uses the same [PR template](https://github.com/ky1ejs/kstack/blob/main/plugins/engineering/templates/github/pull_request_template.md), so the evidence is always laid out the same way.
 
 ## 🏃 Run the work
 
@@ -320,7 +320,7 @@ We went through Decisions in the section above which are one of the four foundat
 **What:**
 - **Orchestration:** a parent agent keeps three tasks running (configurable) whenever there's ready work, checks in every ten minutes, and hands each task to an author subagent. The parent runs on the top model, and authors and reviewers on the tier their job needs. A hook enforces the limit of three and the model tiers whenever a subagent starts, so neither depends on the parent remembering them.
 - **Decisions:** when an author hits something only I can answer, it reports itself stuck and the parent raises a decision. The task gives up its slot and the next ready task takes it, so the rest of the work keeps moving while I decide.
-- **Isolation:** if your subagents already run in their own containers, or as cloud agents, which is how I prefer to run them, each one has its own checkout already. Run locally, the loop gives each task its own worktree.
+- **Isolation:** if your subagents already run in their own containers, or as cloud agents, which is how I prefer to run them, each one has its own checkout already. Run locally, the loop gives each task its own [worktree](https://git-scm.com/docs/git-worktree).
 - **Ownership:** each task gets its own branch under the loop's prefix, recorded on the task, and the merge gate checks that a PR's branch is still that one. Parallel authors can still change the same lines, so whoever merges second rebases. A rebase that only moves lines keeps its review, and one that changes the code goes back to the reviewer.
 
 ### 5. Capped cold review
@@ -333,7 +333,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **Why:** the loop merges its own PRs. Something has to stop it pushing to main, touching credentials, or weakening the checks that gate its own merges. And a loop with no limit will spend money until something else stops it.
 
-**What:** branch rules on the code host are the real guard, because they hold whichever agent runs. The loop checks them when it takes a goal. [A hook](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/hard-stops.sh) blocks the rest: pushes to main or off the loop's prefix, credential files, the gate workflows and repo settings. CI is otherwise the loop's to change, but weakening a check needs me. When a repo's settings drift from what the loop expects, it reports that instead of quietly working around it. The hook keeps a short deny list rather than a case for every gap a reviewer finds, and it's verified in Claude Code, Codex and Cursor alike.
+**What:** [branch rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) on the code host are the real guard, because they hold whichever agent runs. The loop checks them when it takes a goal. [A hook](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/hard-stops.sh) blocks the rest: pushes to main or off the loop's prefix, credential files, the gate workflows and repo settings. CI is otherwise the loop's to change, but weakening a check needs me. When a repo's settings drift from what the loop expects, it reports that instead of quietly working around it. The hook keeps a short deny list rather than a case for every gap a reviewer finds, and it's verified in Claude Code, Codex and Cursor alike.
 
 A run stops as done, waiting, failing, blocked or over budget, and each stop says what the next agent should do first. Over budget means a dollar limit, not a count of turns, and a kill switch stops every agent in the run at once. To keep cost down, subagents report back to the parent in ten lines, each goal gets a fresh parent, the parent clears its context past about 200,000 tokens, only the parent runs on the top model, and no subagent sits on an expiring cache while it waits for CI.
 
@@ -343,23 +343,23 @@ A run stops as done, waiting, failing, blocked or over budget, and each stop say
 
 **Why:** I don't make PRs wait to be up to date with main, because it slows everything down. So the loop merges on green and watches main, and if main breaks it opens a task to fix it. Sometimes undoing is faster than fixing forward, so it can roll back too.
 
-**What:** the merge gate checks that CI is green on the PR's latest commit, the PR can merge, the latest review has nothing blocking on the current code, every thread has a reply and is resolved, and the follow-up tasks exist. After a merge the loop watches both main and what's deployed. Checks are split into gating and report-only. A red gating check makes a main-fix task, which jumps the queue and gets a slot of its own. Because PRs aren't tested against the merged result, two green PRs can still make a red main. That's the trade I chose, and watching main is how the loop catches it.
+**What:** [the merge gate](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/merge-gate.sh) checks that CI is green on the PR's latest commit, the PR can merge, the latest review has nothing blocking on the current code, every thread has a reply and is resolved, and the follow-up tasks exist. After a merge the loop watches both main and what's deployed. Checks are split into gating and report-only. A red gating check makes a main-fix task, which jumps the queue and gets a slot of its own. Because PRs aren't tested against the merged result, two green PRs can still make a red main. That's the trade I chose, and watching main is how the loop catches it.
 
-The loop may revert a commit on main only if the goal file allows it. Otherwise it fixes forward with a main-fix task. Releases are covered too: new behaviour ships behind a feature flag the loop can turn off, and a bad deploy rolls back to the last good one.
+The loop may revert a commit on main only if the goal file allows it. Otherwise it fixes forward with a main-fix task. Releases are covered too: new behaviour ships behind a [feature flag](https://martinfowler.com/articles/feature-toggles.html) the loop can turn off, and a bad deploy rolls back to the last good one.
 
 ### 8. Signal intake
 
 **Why:** the best source of work is what's already breaking: crash reports, bug reports from testers, a red build. If I have to start every run myself, the loop only works on what I remember to give it.
 
-**What:** a red main becomes a task. So do crash reports and bug reports from a tool like [Bugger](https://github.com/ky1ejs/Bugger), an open-source bug reporter I wrote for iOS apps, which land in the work tracker without me copying them over. A rule sets how far the loop trusts tasks someone else filed.
+**What:** a red main becomes a task. So do [crash reports](https://sentry.io/product/error-monitoring/) and bug reports from a tool like [Bugger](https://github.com/ky1ejs/Bugger), an open-source bug reporter I wrote for iOS apps, which land in the work tracker without me copying them over. A rule sets how far the loop trusts tasks someone else filed.
 
 ### 9. Telemetry and retros
 
-**Why:** every improvement in my last post came from me reading a run's transcripts and asking an agent to work out where the time and money went. That's a retro done by hand, once per run.
+**Why:** every improvement in [my last post](/posts/agent-loop-runs) came from me reading a run's transcripts and asking an agent to work out where the time and money went. That's a retro done by hand, once per run.
 
 **What:** each run's records are saved privately when a session ends, so I can chart cost, review rounds and idle time across runs and see what to fix next without a one-off analysis.
 
-The loop's own repo gets the same treatment as any project it works on. After a run, an agent reads its logs for where the loop got in its own way, like a hook that blocked the wrong thing or two instructions that disagreed, and files each one as an issue on the repo where the loop is defined. Cold reviews of the loop's own PRs add more. Those issues become the next round of fixes, so every run on any project makes the loop a little better for the next one.
+The loop's own repo gets the same treatment as any project it works on. After a run, an agent reads its logs for where the loop got in its own way, like a hook that blocked the wrong thing or two instructions that disagreed, and files each one as [an issue](https://github.com/ky1ejs/kstack/issues) on the repo where the loop is defined. Cold reviews of the loop's own PRs add more. Those issues become the next round of fixes, so every run on any project makes the loop a little better for the next one.
 
 ## Where each rule lives
 
@@ -371,4 +371,4 @@ The question I kept coming back to early on was whether all this belonged in a p
 
 If breaking a rule costs money or safety, it goes as low in that list as it can. Text gets followed most of the time, and most of the time isn't enough for a push to main.
 
-The other lesson was one home per rule. A week ago the merge gate was described in 13 files, and every review found a copy that had drifted. Now I try to keep each rule in one place with the rest linking to it, and decisions get their own records instead of piling into the agent guidance.
+The other lesson was one home per rule. A week ago the merge gate was described in 13 files, and every review found a copy that had drifted. Now I try to keep each rule in one place with the rest linking to it, and decisions get their own [records](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html) instead of piling into the agent guidance.
