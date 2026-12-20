@@ -27,7 +27,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `pnpm check:images` - After a build, fail on images in `public/` or built images over 400 KB
 - `pnpm check:source-images` - Fail on a committed image in `src/assets/` with GPS in its EXIF, over 2400px on its long side, or over 1.5 MB. The repo is public, so originals are downloadable as committed; the build strips metadata only from what it serves. CI runs it as its own job in `build.yaml`
 - `pnpm images:optimize [file ...]` - Fix what `check:source-images` flags: turn upright, strip all metadata but the colour profile, resize to 2400px. Run it on new photos before committing them
-- `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, or on text a script rewrites after it is painted
+- `pnpm check:layout-shift` - After a build, load every page and navigate between pages in a phone-sized Chromium on a slow network. Fails on layout shift, on text a script rewrites after it is painted, or on a page wider than the phone's screen
 - `pnpm check:back-navigation` - After a build, land on a page, follow a link, then go back and forward in a phone-sized Chromium on a slow network. Fails if a page the reader has already seen shows the loading skeleton
 - `pnpm test` - Vitest: design token contrast and CSS sync, component markup
 - `pnpm storybook` - Browse the design system at http://localhost:6006
@@ -49,7 +49,7 @@ An Astro personal website/blog built with TypeScript, Tailwind CSS, and MDX for 
 - `Post.astro` - Post layout wrapping Site with `.post` class
 
 ### Content (`/src/content`)
-- `blog/` - MDX/MD blog posts (frontmatter: title, description?, date, shareImage?, reviewers?, areas?). `areas` lists area IDs (file names in `areas/`); the post shows under each on the home page. An unknown ID fails the build. Projects take the same field
+- `blog/` - MDX/MD blog posts (frontmatter: title, description?, date, shareImage?, shareArt?, reviewers?, areas?). `shareArt` draws the post's own picture on its share card in place of the headshot: `kind: stats` with up to three `{ value, label }` numbers, or `kind: steps` with up to three numbered steps of up to 16 characters and an optional `caption` of up to 32. Both are drawn large enough to read when a chat app shows the card 300px wide, so keep each label to a few short words and leave detail to the post. `areas` lists area IDs (file names in `areas/`); the post shows under each on the home page. An unknown ID fails the build. Projects take the same field
 - `drafts/` - Draft blog posts
 - `areas/` - One file per area on the home page. Layout is content: `display: band | compact`, `order`, `media.layout: side | stack`. An image without `src` renders as a labelled placeholder; photos go in `src/assets/areas/` with `src` relative to the area file. Each slot has one shape (4:3 beside the items, 2:1 stacked): the build crops the photo to it, keeping `focus` (`center` by default, an edge or corner, or `attention`). `items` is for things that are neither posts nor projects (a print, say): posts and projects join an area through their own `areas` field. A band lists ranked projects, then posts newest first, then other projects (active first), then `items`
 - `projects/` - One file per project for /projects (group, repo?, activityRepo?, url?, status?, order, highlight?, areas?; optional body becomes a note). `activityRepo` takes the project's stats from a repo that is not linked, such as a private one (Cut uses `cut-watch/cut`). `status` is usually omitted: the shown status comes from GitHub data (Archived when the repo is archived; Active with a commit in six months; In use when quiet but an active repo on the site depends on it; else Parked; see `docs/decisions/0001-project-status.md`). Set `experiment` or `archived` to override, `in-use` for something you still use that no repo depends on (In use instead of Parked; Active while it has recent commits), or `active`/`parked` to force that status when the data is wrong; there is no "shipped". `highlight` ranks a project in the home page's selected work, 1 first; omit it to leave the project off. Two projects with the same rank fail the build. Stats and the sort within a band or group come from `src/data/github.json`
@@ -75,15 +75,17 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 
 ### Library (`/src/lib`)
 - `reading-time.ts` - Reading time calculation
-- `og.ts`, `og-copy.ts`, `og-card.tsx` - Share cards. `og.ts` lists the pages that get one (section pages, and posts without `shareImage`) and `Base.astro` points `og:image` at it; `og-copy.ts` holds the section cards' text, which `og-copy.test.ts` checks against each page's heading; `og-card.tsx` lays a card out with the design tokens, Lexend and JetBrains Mono (static `@fontsource` WOFF files, since satori can't read WOFF2), a large headshot, and a row of every area's mark in the home page's order, drawn large enough to read when a chat app shows the card 300px wide. A card title with characters outside Latin and Latin Extended fails the build, since the fonts can't draw them
+- `og.ts`, `og-copy.ts`, `og-card.tsx` - Share cards. `og.ts` lists the pages that get one (section pages, and posts without `shareImage`) and `Base.astro` points `og:image` at it; `og-copy.ts` holds the section cards' text, which `og-copy.test.ts` checks against each page's heading; `og-card.tsx` lays a card out with the design tokens, Lexend and JetBrains Mono (static `@fontsource` WOFF files, since satori can't read WOFF2), a large headshot (or the post's `shareArt`, which also steps a long title down a size sooner), and a row of every area's mark in the home page's order, drawn large enough to read when a chat app shows the card 300px wide. A card title with characters outside Latin and Latin Extended fails the build, since the fonts can't draw them
 - `github.ts` - Reads `src/data/github.json`: the status to show, activity sorting, and the "Swift · 61★" meta line (the last commit shows after it as a `RelativeDate`)
 - `project-statuses.ts` - Section titles and blurbs when /projects is grouped by status
 - `area-entries.ts` - Groups posts and projects by their `areas` frontmatter for the home page; throws on an unknown area
 - `hast-heading-ids.ts` - Sätteri hast plugin for heading anchor IDs (keeps existing anchors stable; Astro's built-in slugger would change them)
-- `hast-callouts.ts` - GitHub-style callout blockquotes
+- `hast-callouts.ts` - GitHub-style callout blockquotes, plus Obsidian's `[!INFO]` and fold markers: `> [!NOTE]- Title` renders a closed `<details>` callout, `+` an open one
+- `hast-post-links.ts`, `post-titles.ts` - A link to a post with empty text, `[](/posts/<id>)` (a `#fragment` is fine), gets that post's title and a `data-post-link` attribute; an unknown ID fails the build. Write link text to override it. Astro caches each rendered post until its own file changes, so the `postLinkTitles` integration in `post-titles.ts` sets every `data-post-link` link in `dist/` to the current title after the build, and fails it when the linked post is gone. In `pnpm dev` a renamed title reaches a link once the linking post is saved
 - `hast-heading-marks.ts` - Wraps each h2's content in `<span class="heading-mark">` for the highlighter style
 - `hast-heading-links.ts` - Adds a copy-link anchor beside each heading with an ID (React components in MDX overrides are never hydrated, so this is done at build time)
 - `hast-footnote-ref-separators.ts` - Comma between adjacent footnote refs
+- `hast-table-scroll.ts` - Wraps each table in a focusable `.table-scroll` box (`prose.css`) named after the heading above it, so a table wider than a phone scrolls sideways on its own instead of the page. On narrow screens a column's `?` tooltip shows pinned to the bottom of the screen
 - `hast-mermaid-blocks.ts` - Mermaid code block → `<Mermaid>` component in MDX (needs `mermaid` in `syntaxHighlight.excludeLangs`)
 
 ### About Content (`/content/about`)
@@ -127,11 +129,14 @@ Rules for design-system components: no hooks or state (interactive pieces stay s
 
 ## Content Guidelines
 - Blog posts go in `src/content/blog/` as `.md` or `.mdx` files
-- Frontmatter must include `title` and `date`; `description`, `shareImage`, `reviewers` and `areas` are optional
+- Frontmatter must include `title` and `date`; `description`, `shareImage`, `shareArt`, `reviewers` and `areas` are optional
 - Images in `src/assets/posts/images/`, referenced in MDX as `<Image src="/posts/images/<file>">`. A missing file fails the build
 - Add `priority` to above-the-fold images, and `sizes` to images narrower than the post column
 - Never put images in `public/`: Astro copies them unoptimized and `pnpm check:images` fails CI
 - Run `pnpm images:optimize` on new photos before committing: phone photos carry GPS and are 4,000px+, and `pnpm check:source-images` fails CI on either
+- Charts and diagrams go in the post as inline SVG with `role="img"` and an `aria-label`, coloured with `currentColor` and `var(--ks-accent)` so they follow the theme. Put a blank line before the SVG, start it at the beginning of a line, end the `<svg …>` opening tag's line straight after its `>`, and keep blank lines out of it, or Markdown wraps it in a paragraph and smart punctuation rewrites its text (`src/lib/post-svg.test.ts` checks this). Faded labels (any `fill-opacity` below 0.8 on the text or its group) render in `--ks-ink-2` for contrast (`prose.css`), and reading time skips SVG
+- To explain a table column, put a `?` tooltip in its header cell: the `.ks-tip` markup in the comment in `prose.css` (one line, since it sits in a Markdown table cell). CSS opens it on hover, tap or keyboard focus; a script in `Post.astro` closes it on Escape
+- Link to another post as `[](/posts/<id>)` so the link shows its current title (see `hast-post-links.ts`)
 - About page content in `/content/about/`
 
 # Decisions

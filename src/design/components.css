@@ -364,6 +364,46 @@
   margin-bottom: 0;
 }
 
+/* Collapsible callout (Obsidian's `> [!NOTE]- Title`): a <details> whose
+   <summary> is the title row, with a chevron that turns when it opens */
+details.ks-callout {
+  display: block;
+}
+
+details.ks-callout > .ks-callout-title {
+  cursor: pointer;
+  list-style: none;
+}
+
+details.ks-callout > .ks-callout-title::-webkit-details-marker {
+  display: none;
+}
+
+details.ks-callout > .ks-callout-title::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+details.ks-callout[open] > .ks-callout-title {
+  margin-bottom: var(--ks-space-2);
+}
+
+details.ks-callout[open] > .ks-callout-title::after {
+  transform: rotate(45deg);
+}
+
+details.ks-callout > .ks-callout-title:focus-visible {
+  outline: 2px solid var(--ks-accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 .ks-callout[data-type="tip"] {
   background: var(--ks-tip-bg);
 }

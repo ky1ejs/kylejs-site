@@ -17,6 +17,8 @@ const PAD = 64;
 const MARK_SIZE = 72;
 // The headshot is the card's focal point, still a face at 300px wide
 const FACE_SIZE = 200;
+// Width of a post's own art, which takes the headshot's place
+const ART_WIDTH = { stats: 400, steps: 420 } as const;
 
 /**
  * One piece of a card title: a word, or words that stay together. `struck`
@@ -27,10 +29,21 @@ export interface TitleWord {
   struck?: boolean;
 }
 
+/**
+ * A post's own picture for its card, drawn in place of the headshot from the
+ * post's `shareArt` frontmatter: a few big numbers, or a few numbered steps
+ * under a caption. Both are sized to read when a chat app shows the card
+ * 300px wide.
+ */
+export type CardArt =
+  | { kind: "stats"; stats: { value: string; label: string }[] }
+  | { kind: "steps"; steps: string[]; caption?: string };
+
 export interface OgCard {
   /** Small label above the title, e.g. "Writing". */
   eyebrow: string;
   title: TitleWord[];
+  art?: CardArt;
 }
 
 const fontFile = (specifier: string) =>
@@ -48,8 +61,18 @@ const MONO_SUBSETS = ["latin", "latin-ext"];
  */
 const COVERED = /^[\u0020-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF]*$/u;
 
+function artText(art: CardArt | undefined): string[] {
+  if (!art) return [];
+  if (art.kind === "stats") return art.stats.flatMap((s) => [s.value, s.label]);
+  return [...art.steps, ...(art.caption ? [art.caption] : [])];
+}
+
 export function assertCovered(card: OgCard): void {
-  const text = [card.eyebrow, ...card.title.map((w) => w.text)].join(" ");
+  const text = [
+    card.eyebrow,
+    ...card.title.map((w) => w.text),
+    ...artText(card.art),
+  ].join(" ");
   if (!COVERED.test(text)) {
     const missing = [...text].filter((ch) => !COVERED.test(ch));
     throw new Error(
@@ -86,12 +109,31 @@ async function dataUri(path: string, width: number, height: number) {
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 }
 
+// Title font size by the longest title (in characters) that fits at it. Art
+// takes width from the title, so its title steps down sooner
 /** Long titles step down so they fit. */
-function titleSize(title: TitleWord[]): number {
+const TITLE_SIZES: Record<CardArt["kind"] | "headshot", [number, number][]> = {
+  headshot: [
+    [24, 92],
+    [60, 72],
+    [Infinity, 58],
+  ],
+  stats: [
+    [32, 72],
+    [64, 58],
+    [Infinity, 46],
+  ],
+  steps: [
+    [32, 72],
+    [48, 58],
+    [Infinity, 46],
+  ],
+};
+
+export function titleSize(title: TitleWord[], art?: CardArt): number {
   const length = title.map((w) => w.text).join(" ").length;
-  if (length <= 24) return 92;
-  if (length <= 60) return 72;
-  return 58;
+  const sizes = TITLE_SIZES[art?.kind ?? "headshot"];
+  return sizes.find(([max]) => length <= max)![1];
 }
 
 /** An area mark, drawn as the design system's Mark draws it at full size. */
@@ -110,17 +152,120 @@ function CardMark({ name }: { name: MarkName }) {
   );
 }
 
+/** A few big numbers, each over a short label. */
+function StatsArt({ stats }: { stats: { value: string; label: string }[] }) {
+  return (
+    <div
+      style={{
+        width: ART_WIDTH.stats,
+        flexShrink: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 22,
+        paddingLeft: 32,
+        borderLeft: `4px solid ${colors.accentSoft}`,
+      }}
+    >
+      {stats.map((stat) => (
+        <div
+          key={stat.label}
+          style={{ display: "flex", flexDirection: "column" }}
+        >
+          <span
+            style={{
+              fontSize: 64,
+              lineHeight: 1,
+              letterSpacing: -1.5,
+              color: colors.accentText,
+            }}
+          >
+            {stat.value}
+          </span>
+          <span
+            style={{
+              marginTop: 8,
+              fontFamily: "JetBrains Mono",
+              fontSize: 26,
+              color: colors.ink2,
+            }}
+          >
+            {stat.label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A few numbered steps, one large box each, under an optional caption. */
+function StepsArt({ steps, caption }: { steps: string[]; caption?: string }) {
+  return (
+    <div
+      style={{
+        width: ART_WIDTH.steps,
+        flexShrink: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+      }}
+    >
+      {caption ? (
+        <span
+          style={{
+            fontFamily: "JetBrains Mono",
+            fontSize: 24,
+            color: colors.ink2,
+          }}
+        >
+          {caption}
+        </span>
+      ) : null}
+      {steps.map((step, i) => (
+        <div
+          key={i}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            padding: "18px 24px",
+            border: `3px solid ${colors.rule}`,
+            borderRadius: 16,
+            backgroundColor: colors.surface,
+            fontSize: 44,
+            lineHeight: 1.1,
+            letterSpacing: -1,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "JetBrains Mono",
+              fontSize: 32,
+              color: colors.accentText,
+            }}
+          >
+            {i + 1}
+          </span>
+          <span>{step}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Renders a card as a JPEG. `areas` are the marks of the site's areas, shown
- * in a row along the bottom; `headshot` is the path of the author photo.
+ * in a row along the bottom; `headshot` is the path of the author photo,
+ * shown unless the card has art of its own.
  */
 export async function renderOgCard(
   card: OgCard,
   { areas, headshot }: { areas: MarkName[]; headshot: string },
 ): Promise<Buffer> {
   assertCovered(card);
-  const face = await dataUri(headshot, FACE_SIZE * 2, FACE_SIZE * 2);
-  const size = titleSize(card.title);
+  const face = card.art
+    ? undefined
+    : await dataUri(headshot, FACE_SIZE * 2, FACE_SIZE * 2);
+  const size = titleSize(card.title, card.art);
 
   const svg = await satori(
     <div
@@ -202,16 +347,22 @@ export async function renderOgCard(
             </div>
           </div>
         </div>
-        <img
-          src={face}
-          width={FACE_SIZE}
-          height={FACE_SIZE}
-          style={{
-            flexShrink: 0,
-            borderRadius: FACE_SIZE / 2,
-            border: `6px solid ${colors.accentSoft}`,
-          }}
-        />
+        {card.art?.kind === "stats" ? (
+          <StatsArt stats={card.art.stats} />
+        ) : card.art?.kind === "steps" ? (
+          <StepsArt steps={card.art.steps} caption={card.art.caption} />
+        ) : (
+          <img
+            src={face}
+            width={FACE_SIZE}
+            height={FACE_SIZE}
+            style={{
+              flexShrink: 0,
+              borderRadius: FACE_SIZE / 2,
+              border: `6px solid ${colors.accentSoft}`,
+            }}
+          />
+        )}
       </div>
 
       <div

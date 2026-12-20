@@ -5,9 +5,10 @@
 // browser paints before deferred scripts run and before fonts and images
 // arrive, as on a phone. A script that rewrites text after paint, an image
 // without dimensions, or a font swap that rewraps a line all show up as
-// layout-shift entries. The check also navigates between pages with
+// layout-shift entries. A page wider than the screen, which scrolls
+// sideways, fails too. The check also navigates between pages with
 // ClientRouter, where the new page's scripts can load after the swap.
-/* global window, document, performance, PerformanceObserver, MutationObserver */
+/* global window, document, performance, PerformanceObserver, MutationObserver, getComputedStyle */
 import console from "node:console";
 import process from "node:process";
 import { chromium, devices } from "playwright";
@@ -127,6 +128,43 @@ function describe(shifts) {
     .join("\n");
 }
 
+// A page wider than the screen scrolls sideways. Names the outermost
+// elements that stick out past the right edge.
+async function pageOverflow(page) {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    // 1px of slack for subpixel rounding, here and per element below
+    if (document.documentElement.scrollWidth <= width + 1) return [];
+    // Inside a box that scrolls or clips, sticking out doesn't widen the page
+    const clipped = (el) => {
+      for (
+        let a = el.parentElement;
+        a && a !== document.body;
+        a = a.parentElement
+      )
+        if (getComputedStyle(a).overflowX !== "visible") return true;
+      return false;
+    };
+    const wide = [...document.body.querySelectorAll("*")].filter(
+      (el) => el.getBoundingClientRect().right > width + 1 && !clipped(el),
+    );
+    const outermost = wide.filter(
+      (el) => !wide.some((other) => other !== el && other.contains(el)),
+    );
+    return [
+      `  page is ${document.documentElement.scrollWidth}px wide on a ${width}px screen`,
+      ...outermost.slice(0, 5).map((el) => {
+        const name =
+          el.nodeName.toLowerCase() +
+          (el.className && typeof el.className === "string"
+            ? `.${el.className.trim().split(/\s+/).join(".")}`
+            : "");
+        return `    ${name} reaches ${Math.round(el.getBoundingClientRect().right)}px`;
+      }),
+    ];
+  });
+}
+
 async function checkLoad(browser, origin, path) {
   const { context, page } = await openPage(browser);
   try {
@@ -136,8 +174,9 @@ async function checkLoad(browser, origin, path) {
       (s) => !s.hadRecentInput,
     );
     const rewrites = await rewritesAfter(page);
-    return shifts.length || rewrites.length
-      ? `Load ${path}:\n${[describe(shifts), ...rewrites].filter(Boolean).join("\n")}`
+    const overflow = await pageOverflow(page);
+    return shifts.length || rewrites.length || overflow.length
+      ? `Load ${path}:\n${[describe(shifts), ...rewrites, ...overflow].filter(Boolean).join("\n")}`
       : null;
   } finally {
     await context.close();
