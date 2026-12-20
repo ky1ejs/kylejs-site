@@ -283,6 +283,13 @@
     .ks-tip-text {
       transition: none;
     }
+
+    /* Motion drawn over a diagram (a .ks-motion group in its SVG). The diagram
+       reads the same without it, so readers who ask for less motion get the
+       still version. */
+    .ks-motion {
+      display: none;
+    }
   }
 
   /* Column lines between cells, so wide tables read down as well as across */
