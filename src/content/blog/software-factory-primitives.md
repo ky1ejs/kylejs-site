@@ -13,6 +13,9 @@ shareArt:
     - Feedback intake
 ---
 
+> [!NOTE] Read with its companion post
+> This post breaks a software factory into the primitives my agent loop is built from. For what that loop built in ten runs, and what it cost, see [](/posts/agent-loop-runs).
+
 ## What is a software factory?
 
 Early in 2026, software factories got plenty of attention and produced mostly slop. By the end of the year, better models and better tooling around them have turned them into something you can actually run, so it's worth being precise about what one is.
