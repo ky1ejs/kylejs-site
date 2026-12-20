@@ -62,6 +62,7 @@ describe("card art", () => {
           "Review and merge",
           "Feedback intake",
         ],
+        caption: "Four main components",
       },
     ] as const) {
       const jpeg = await renderOgCard(
