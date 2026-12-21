@@ -14,7 +14,14 @@ shareArt:
 ---
 
 > [!NOTE] Read with its companion post
-> This post breaks a software factory into the primitives my agent loop is built from. For what ten runs built, nine of them with this loop, and what they cost, see [](/posts/agent-loop-runs).
+> This post breaks a software factory into the primitives my agent loop is built from. For what eleven runs built, ten of them with this loop, and what they cost, see [](/posts/agent-loop-runs).
+
+**My software factory so far**, from eleven runs on four projects:
+
+- **178** pull requests merged, and none reverted
+- **192 hours** of loop time, with up to three loops at once
+- **60** decisions put to me, and everything else left to the agents
+- **About $26** a pull request at API list prices
 
 ## What is a software factory?
 
@@ -84,11 +91,11 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
   </g>
   <g class="ks-motion" aria-hidden="true">
     <g fill="var(--ks-accent)" fill-opacity="0.08" stroke="var(--ks-accent)" stroke-width="2.5">
-      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
-      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
-      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
+      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
+      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
+      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
     </g>
-    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="2" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
+    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
   </g>
 </svg>
 
@@ -246,11 +253,11 @@ When the loop is running, I get notified by email from Orca about decisions that
     <text x="560" y="190" text-anchor="middle">answer</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
-    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
-    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
+    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
+    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
   </g>
 </svg>
 
@@ -351,9 +358,9 @@ We went through Decisions in the section above which are one of the four foundat
     <text x="60" y="288" fill-opacity="0.55">Three tasks at once, each on its own branch and worktree</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="2" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="indefinite" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="indefinite" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
   </g>
 </svg>
 
