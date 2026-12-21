@@ -29,11 +29,11 @@ shareArt:
 
 At the beginning of the year, most experiments with software factories (~autonomous loops) produced more hype than results, with the codebase often devolving into a slopping, unreasonable and buggy mess that couldn't be maintained.
 
-As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them and the the quality of the tooling and infrastructure we've built to support them have advanced significantly.
+As we round out 2026, models are dramatically better than they were at the start of the year. Our understanding of how to use them has advanced significantly too, as has the quality of the tooling and infrastructure we've built to support them.
 
-Earlier this year, as summer came to a close, I found myself getting more and more fed up with merging the PRs that my 4-10 parallel agents were making since most of the time there was little for me to do than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button. This is all thanks to the advances in model output and in AI PR review sophistication. 
+Earlier this year, as summer came to a close, I found myself getting more and more fed up with merging the PRs that my 4-10 parallel agents were making since most of the time there was little for me to do other than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button. This is all thanks to the advances in model output and in AI PR review sophistication. 
 
-In other words, I was ready to cross over from level 7 to level 8 of Steve Yegge's stages of AI-assisted coding (shared [here](https://addyosmani.com/blog/code-agent-orchestra/) by Addy Osmani), from managing 10+ agents by hand to having a automated orchestration system (~agent loop).
+In other words, I was ready to cross over from level 7 to level 8 of Steve Yegge's stages of AI-assisted coding (shared [here](https://addyosmani.com/blog/code-agent-orchestra/) by Addy Osmani), from managing 10+ agents by hand to having an automated orchestration system (~agent loop).
 
 ## What I want you to walk away with
 1. Confidence to try out automated software factories in your own projects.
