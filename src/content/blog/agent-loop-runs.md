@@ -33,7 +33,7 @@ Over about four weeks, I let agents build software for me from start to finish. 
 - **60** questions put to me as decisions
 - **About $4,655 spent in total**: $26 a pull request, or about 3 cents a line
 
-In [PR Bar](https://github.com/ky1ejs/pr-bar) and [Pillar](https://github.com/ky1ejs/pillar), the loop wrote more test code than app code. Line counts leave out generated code and lockfiles, and only count the pull requests each run merged. Loop time adds up each run's length between November 22 and December 17, so the hours when runs 6, 7 and 8 overlapped count three times.
+In [PR Bar](https://github.com/ky1ejs/pr-bar) and [Pillar](https://github.com/ky1ejs/pillar), the loop wrote more test code than app code. Line counts leave out generated code and lockfiles, and only count the pull requests each run merged. Loop time adds up each run's length between November 22 and December 20, so the hours when runs 6, 7 and 8 overlapped count three times.
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" width="100%" role="img" aria-label="Two charts. Pull requests merged each day a run was going, in UTC: November 22, 19; November 23, 27; December 10, 22; December 12, 21; December 13, 21; December 14, 30, the busiest, with three loops on Pillar; December 17, 14; December 20, 24. Time from opening a pull request to merging it: under 15 minutes, 17; 15 to 30 minutes, 33; 30 to 60 minutes, 42; 1 to 2 hours, 32; 2 to 4 hours, 18; 4 to 8 hours, 20; over 8 hours, 16. The median is 45 minutes for runs 0 to 9 and 113 minutes for run 10." style="max-width:680px;font-size:13px;font-family:inherit">
 <text x="20" y="20" font-weight="600" fill="currentColor">Pull requests merged each day</text>
@@ -299,11 +299,11 @@ I wrote up what the loop is made of, and where each piece stands now, in [](/pos
 
 Very little stayed fixed across the eight days of runs 1 to 9. The orchestrator model, the cold reviewer and [the merge gate](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/merge-gate.sh) did. Almost everything around them changed.
 
-- **The loop.** About 60 pull requests merged into [kstack](https://github.com/ky1ejs/kstack), the repo the loop lives in, between the first run and the last Pillar run. The agent loop went from version 0.1 to 0.15.26. Most changes came straight out of a run that had just gone wrong, and a resumed run picked them up. Once it didn't: run 5 started with the old merge hook still loaded. After each run, an agent read its logs for where the loop got in its own way and filed each problem as [an issue on kstack](https://github.com/ky1ejs/kstack/issues), and cold reviews of the loop's own PRs added more.
+- **The loop.** About 60 pull requests merged into [kstack](https://github.com/ky1ejs/kstack), the repo the loop lives in, between run 1 and run 8. The agent loop went from version 0.1 to 0.15.26. Most changes came straight out of a run that had just gone wrong, and a resumed run picked them up. Once it didn't: run 5 started with the old merge hook still loaded. After each run, an agent read its logs for where the loop got in its own way and filed each problem as [an issue on kstack](https://github.com/ky1ejs/kstack/issues), and cold reviews of the loop's own PRs added more.
 - **The tracker.** PR Bar used GitHub issues. On the evening of Dec 12, during run 2, Orca gained decisions as their own records, emails when a decision or task waits on me, and a task graph. Run 3 moved the open questions into the new decision records, seven of them in about two minutes.
 - **My rules.** On Dec 12 Pillar adopted my engineering rules. On Dec 13 at 11:40 I dropped the rule that a pull request must be up to date with main before it merges. At 20:37 the same day I made dead code checks, APIs generated from a schema and CI that tests only what changed mandatory. Run 8 started two minutes later to apply them to Pillar.
 
-Run 10 came a week later, on loop 0.15.69, with all seven cost changes below in place and Opus 5.5 instead of Fable running its rounds.
+Run 10 came two days later, on loop 0.15.69, with all seven cost changes below in place and Opus 5.5 instead of Fable running its rounds.
 
 So the costs and timings below describe a loop that was being rebuilt while it ran, not one loop measured ten times.
 

@@ -65,6 +65,7 @@ function motionProblems(source: string): string[] {
         if (!/\sopacity="0"/.test(tag)) problems.push(`${name}: ${tag} doesn't start at opacity="0"`);
       }
       for (const [tag] of group.matchAll(/<animate(?:Motion)?\b[^>]*>/g)) {
+        if (!tag.includes('repeatCount="indefinite"')) problems.push(`${name}: ${tag} doesn't loop`);
         if (tag.includes('fill="freeze"')) problems.push(`${name}: ${tag} freezes`);
         if (!id || !tag.includes(`end="${id}.click"`)) problems.push(`${name}: ${tag} doesn't stop on a tap`);
       }
@@ -89,7 +90,7 @@ describe("inline SVG in posts", () => {
     ]);
   });
 
-  it.each(posts)("%s keeps diagram motion optional and finite", (file) => {
+  it.each(posts)("%s keeps diagram motion optional and stoppable", (file) => {
     expect(motionProblems(readFileSync(`${dir}/${file}`, "utf8"))).toEqual([]);
   });
 
@@ -111,5 +112,10 @@ describe("inline SVG in posts", () => {
         svg('<g class="ks-motion" aria-hidden="true"><g><circle r="6" opacity="0"><animate repeatCount="indefinite" end="d.click"/></circle></g></g>'),
       ),
     ).toEqual([]);
+    expect(
+      motionProblems(
+        svg('<g class="ks-motion" aria-hidden="true"><circle r="6" opacity="0"><animate repeatCount="2" end="d.click"/></circle></g>'),
+      ),
+    ).toEqual(['d: <animate repeatCount="2" end="d.click"/> doesn\'t loop']);
   });
 });
