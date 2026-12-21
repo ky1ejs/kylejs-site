@@ -15,8 +15,12 @@ import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 
 // Words that can't follow the possessive "its", so "its" there means "it's".
-const ITS_BEFORE = ["a", "an", "the", "just", "been", "got"];
-const itsPattern = new RegExp(`\\bits (${ITS_BEFORE.join("|")})\\b`, "gi");
+// "just" can ("its just verdict"), so it counts only before one of these.
+const ITS_BEFORE = ["a", "an", "the", "been", "got", "just (?:that|a|an|the)"];
+const itsPattern = new RegExp(
+  `\\bits\\s+(${ITS_BEFORE.map((word) => word.replaceAll(" ", "\\s+")).join("|")})\\b`,
+  "gi",
+);
 
 // Repeats that are written that way on purpose, keyed by the repeated word.
 // Add one here only for a repeat a post means, like "tomato tomato".
@@ -43,7 +47,7 @@ function itsProblems(tree) {
         line:
           node.position.start.line +
           (node.value.slice(0, match.index).match(/\n/g)?.length ?? 0),
-        message: `Use "it's" (it is) instead of "its" in "${match[0]}"`,
+        message: `Use "it's" (it is) instead of "its" in "${match[0].replace(/\s+/g, " ")}"`,
       });
     }
   });
