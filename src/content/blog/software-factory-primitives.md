@@ -5,7 +5,7 @@ date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
   kind: steps
-  caption: Four main components
+  caption: Most pivotal components
   steps:
     - Decisions
     - Code health
@@ -13,33 +13,41 @@ shareArt:
     - Feedback intake
 ---
 
+> [!NOTE] Read with its companion post
+> This post breaks a software factory into the primitives my agent loop is built from. For what ten runs built, nine of them with this loop, and what they cost, see [](/posts/agent-loop-runs).
+
 ## What is a software factory?
 
 Early in 2026, software factories got plenty of attention and produced mostly slop. By the end of the year, better models and better tooling around them have turned them into something you can actually run, so it's worth being precise about what one is.
 
 A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans setting the goals and sometimes signing off at a few gates. Agents plan and split the work, others build it in parallel, a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
-Mine keeps the lights on. A "dark factory", named after factories run entirely by robots with the lights off, runs with no human input at all. Dex Horthy told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a lit factory. A review finding goes straight back to the author agent without waiting on me, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
+Mine keeps the lights on. A "dark factory", named after [factories run entirely by robots with the lights off](https://en.wikipedia.org/wiki/Lights_out_(manufacturing)), runs with no human input at all. [Dex Horthy](https://www.heavybit.com/library/podcasts/high-leverage/ep-12-the-limits-of-lights-out-coding-with-dexter-horthy) told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a [lit factory](https://addyosmani.com/blog/software-factories/). A review finding goes straight back to the author agent without waiting on me, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
 
-Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when Bob Bemer described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
+Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
 
-My bet is that four main components make a software factory:
+My bet is that the four below are the most pivotal and consequential components of a software factory:
 
 1. **Decisions and judgement routing from humans.** How can their attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
 2. **Code health monitoring and auto-fixing.** ([Watching main and rollback](#7-watching-main-and-rollback))
 3. **Gold standard automated review and PR merging.** ([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
 4. **Insights and feedback gathered into the front of the loop**, for agents and humans to groom into new loop starts. ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros))
 
+For a company at scale, I think two more are important:
+
+5. **Great spec and strategy governance and retrieval.** Without this, the scale of changes will get out of congruency, which was the dark factory pitfall. ([Specs and strategy](#specs-and-strategy))
+6. **A few orchestrating agents who bring continuity to the end-to-end flow.** Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
+
 ## My experiments with software factory / loops
 
-I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, one macOS app and a handful of services running in my homelab) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
+I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, [Cut](https://cut.watch) and [Pillar](https://github.com/ky1ejs/pillar); one macOS app, [PR Bar](https://github.com/ky1ejs/pr-bar); and a handful of services running in my [homelab](https://github.com/ky1ejs/homelab)) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
 
 You can read a deep dive of my runs so far with my loop in this post: [](/posts/agent-loop-runs).
 
 ### `agent-loop`
 *[See here in kstack](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)*
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="100%" role="img" aria-label="The loop: plan, run, ship and learn, with signals feeding back into the plan. You can be asked for a decision at any stage." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg id="lp-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="100%" role="img" aria-label="The loop: plan, run, ship and learn, with signals feeding back into the plan. You can be asked for a decision at any stage." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="lp-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="lp-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -73,6 +81,14 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
   <g fill="var(--ks-accent)" font-size="12">
     <text x="356" y="30">You</text>
     <text x="330" y="52" text-anchor="end">decisions, at any stage</text>
+  </g>
+  <g class="ks-motion" aria-hidden="true">
+    <g fill="var(--ks-accent)" fill-opacity="0.08" stroke="var(--ks-accent)" stroke-width="2.5">
+      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
+      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
+      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
+    </g>
+    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="2" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
   </g>
 </svg>
 
@@ -158,11 +174,25 @@ Decisions are a record of something an agent cannot move forward without your di
 
 When you're running at loop speed, with 3+ sub-agents working on separate tasks, progress floods into the agent session non-stop. Each question and its context get buried, so finding and managing decisions in the scrollback becomes hard work.
 
-So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of Jira or Linear).
+So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of [Jira](https://www.atlassian.com/software/jira) or [Linear](https://linear.app)).
+
+<figure class="ks-screens">
+
+![Orca's decisions page: three questions waiting on me, each asked by the loop and blocking one task](../../assets/posts/images/agent-loop/orca-decisions.png)
+
+<figcaption>Decisions waiting on me in Orca, in a demo workspace.</figcaption>
+</figure>
 
 When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its sub-agents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">
+<figure class="ks-screens">
+
+![One decision in Orca: the question, its background, three options with the loop's recommendation, a box for my answer, and the task waiting on it](../../assets/posts/images/agent-loop/orca-decision.png)
+
+<figcaption>One decision: the background, the options with the loop’s pick and why, and the task that waits on it.</figcaption>
+</figure>
+
+<svg id="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Decisions: an agent that needs you raises a decision in the work tracker's list of decisions, and that task gives up its slot to the next ready task, so three keep running. You get an email and answer there." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="dc-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="dc-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -215,12 +245,19 @@ When the loop is running, I get notified by email from Orca about decisions that
     <text x="556" y="92" text-anchor="middle">email</text>
     <text x="560" y="190" text-anchor="middle">answer</text>
   </g>
+  <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
+    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
+    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
+  </g>
 </svg>
 
 Decisions have become my judgement router – this is where I give the most value to my efforts across all my loops. It also naturally creates a log of all our past reasoning, which is gold for future product changes, bug fixing efforts and more.
 
 **How the loop handles them:**
-- **Where they live:** The work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's adapters define how Decisions are stored and managed.
+- **Where they live:** The work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's [adapters](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop/skills/agent-loop/trackers) define how [Decisions](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/DECISIONS.md) are stored and managed.
 - **No repeats:** before raising a decision, an agent checks the open ones. If one already asks the same thing, it adds its task to that one.
 - **Up front:** when the loop takes a goal, it asks everything only I can answer in one batch, so I'm not pulled in halfway through.
 - **Waiting:** the task that waits gives up its slot. The loop checks for my answer less often the longer it waits, and stops once my answer is the only thing left.
@@ -258,7 +295,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **Why:** a loop with a vague goal stops when it runs out of ideas, not when the work is done. It also can't tell me whether the work did anything.
 
-**What:** I can hand the loop a sentence, a doc or a work tracker item. It fills in a goal file from a template and asks me only for what it can't work out itself, in one batch, with a draft answer for each so I can mostly say yes. The goal file holds the done criteria and the limits for the run, like whether it may revert a commit on main.
+**What:** I can hand the loop a sentence, a doc or a work tracker item. It fills in a goal file from [a template](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/GOAL.template.md) and asks me only for what it can't work out itself, in one batch, with a draft answer for each so I can mostly say yes. The goal file holds the done criteria and the limits for the run, like whether it may revert a commit on main.
 
 ### 2. Decomposition into a task graph
 
@@ -266,15 +303,22 @@ We went through Decisions in the section above which are one of the four foundat
 
 **What:** the loop breaks the goal into tasks of under about 400 changed lines, sized small or large, each with its own acceptance criteria. Each task is an item in the work tracker, under a goal item, and dependencies are real links between them. Only code dependencies count. Two tasks that touch the same files aren't a dependency: they run together and sort it out at merge. Before any author starts, a cold reviewer reads the task list the same way it reads a pull request, because a bad split costs more than any single bad PR. Then the loop reads the plan for anything only I can answer and asks me all of it up front, so I'm not pulled in halfway through.
 
+<figure class="ks-screens">
+
+![A goal in Orca shown as a graph: five tasks, each linked to the tasks it blocks, leading up to the goal](../../assets/posts/images/agent-loop/orca-goal.png)
+
+<figcaption>A goal and its tasks in Orca. The links say which task blocks which.</figcaption>
+</figure>
+
 ### 3. Acceptance criteria and evidence requirements
 
 **Why:** "done" from an agent means nothing unless it says how it knows. And when I check on a run from my phone, a screenshot tells me more than a diff, so PRs should carry screenshots, GIFs or video for whoever is overseeing the work.
 
-**What:** every criterion names how it will be checked. Every PR carries an evidence table, one row per criterion and how it was verified, and a "Not verified" list for anything it couldn't check. The reviewer reads the criteria, never the author's reasoning, and reruns every row of the evidence table itself, so the table is checked rather than taken on the author's word. Every repo uses the same PR template, so the evidence is always laid out the same way.
+**What:** every criterion names how it will be checked. Every PR carries an evidence table, one row per criterion and how it was verified, and a "Not verified" list for anything it couldn't check. The reviewer reads the criteria, never the author's reasoning, and reruns every row of the evidence table itself, so the table is checked rather than taken on the author's word. Every repo uses the same [PR template](https://github.com/ky1ejs/kstack/blob/main/plugins/engineering/templates/github/pull_request_template.md), so the evidence is always laid out the same way.
 
 ## 🏃 Run the work
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="100%" role="img" aria-label="Run: a parent agent keeps three tasks running at once, and a blocked task hands its slot to the next. Each goes from an author to a cold review, round by round, through a merge gate into main, which the loop watches." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg id="rn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="100%" role="img" aria-label="Run: a parent agent keeps three tasks running at once, and a blocked task hands its slot to the next. Each goes from an author to a cold review, round by round, through a merge gate into main, which the loop watches." style="max-width:680px;font-size:13px;font-family:inherit">
   <defs>
     <marker id="rn-a" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor"/></marker>
     <marker id="rn-m" viewBox="0 0 8 8" refX="0" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" fill-opacity="0.5"/></marker>
@@ -306,6 +350,11 @@ We went through Decisions in the section above which are one of the four foundat
     <text x="600" y="268" text-anchor="middle" fill-opacity="0.55" font-size="12">watched</text>
     <text x="60" y="288" fill-opacity="0.55">Three tasks at once, each on its own branch and worktree</text>
   </g>
+  <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
+    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="2" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
+  </g>
 </svg>
 
 ### 4. Orchestration, isolation and ownership
@@ -315,7 +364,7 @@ We went through Decisions in the section above which are one of the four foundat
 **What:**
 - **Orchestration:** a parent agent keeps three tasks running (configurable) whenever there's ready work, checks in every ten minutes, and hands each task to an author subagent. The parent runs on the top model, and authors and reviewers on the tier their job needs. A hook enforces the limit of three and the model tiers whenever a subagent starts, so neither depends on the parent remembering them.
 - **Decisions:** when an author hits something only I can answer, it reports itself stuck and the parent raises a decision. The task gives up its slot and the next ready task takes it, so the rest of the work keeps moving while I decide.
-- **Isolation:** if your subagents already run in their own containers, or as cloud agents, which is how I prefer to run them, each one has its own checkout already. Run locally, the loop gives each task its own worktree.
+- **Isolation:** if your subagents already run in their own containers, or as cloud agents, which is how I prefer to run them, each one has its own checkout already. Run locally, the loop gives each task its own [worktree](https://git-scm.com/docs/git-worktree).
 - **Ownership:** each task gets its own branch under the loop's prefix, recorded on the task, and the merge gate checks that a PR's branch is still that one. Parallel authors can still change the same lines, so whoever merges second rebases. A rebase that only moves lines keeps its review, and one that changes the code goes back to the reviewer.
 
 ### 5. Capped cold review
@@ -328,7 +377,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **Why:** the loop merges its own PRs. Something has to stop it pushing to main, touching credentials, or weakening the checks that gate its own merges. And a loop with no limit will spend money until something else stops it.
 
-**What:** branch rules on the code host are the real guard, because they hold whichever agent runs. The loop checks them when it takes a goal. [A hook](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/hard-stops.sh) blocks the rest: pushes to main or off the loop's prefix, credential files, the gate workflows and repo settings. CI is otherwise the loop's to change, but weakening a check needs me. When a repo's settings drift from what the loop expects, it reports that instead of quietly working around it. The hook keeps a short deny list rather than a case for every gap a reviewer finds, and it's verified in Claude Code, Codex and Cursor alike.
+**What:** [branch rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) on the code host are the real guard, because they hold whichever agent runs. The loop checks them when it takes a goal. [A hook](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/hard-stops.sh) blocks the rest: pushes to main or off the loop's prefix, credential files, the gate workflows and repo settings. CI is otherwise the loop's to change, but weakening a check needs me. When a repo's settings drift from what the loop expects, it reports that instead of quietly working around it. The hook keeps a short deny list rather than a case for every gap a reviewer finds, and it's verified in Claude Code, Codex and Cursor alike.
 
 A run stops as done, waiting, failing, blocked or over budget, and each stop says what the next agent should do first. Over budget means a dollar limit, not a count of turns, and a kill switch stops every agent in the run at once. To keep cost down, subagents report back to the parent in ten lines, each goal gets a fresh parent, the parent clears its context past about 200,000 tokens, only the parent runs on the top model, and no subagent sits on an expiring cache while it waits for CI.
 
@@ -340,21 +389,21 @@ A run stops as done, waiting, failing, blocked or over budget, and each stop say
 
 **What:** the merge gate checks that CI is green on the PR's latest commit, the PR can merge, the latest review has nothing blocking on the current code, every thread has a reply and is resolved, and the follow-up tasks exist. After a merge the loop watches both main and what's deployed. Checks are split into gating and report-only. A red gating check makes a main-fix task, which jumps the queue and gets a slot of its own. Because PRs aren't tested against the merged result, two green PRs can still make a red main. That's the trade I chose, and watching main is how the loop catches it.
 
-The loop may revert a commit on main only if the goal file allows it. Otherwise it fixes forward with a main-fix task. Releases are covered too: new behaviour ships behind a feature flag the loop can turn off, and a bad deploy rolls back to the last good one.
+The loop may revert a commit on main only if the goal file allows it. Otherwise it fixes forward with a main-fix task. Releases are covered too: new behaviour ships behind a [feature flag](https://martinfowler.com/articles/feature-toggles.html) the loop can turn off, and a bad deploy rolls back to the last good one.
 
 ### 8. Signal intake
 
 **Why:** the best source of work is what's already breaking: crash reports, bug reports from testers, a red build. If I have to start every run myself, the loop only works on what I remember to give it.
 
-**What:** a red main becomes a task. So do crash reports and bug reports from a tool like [Bugger](https://github.com/ky1ejs/Bugger), an open-source bug reporter I wrote for iOS apps, which land in the work tracker without me copying them over. A rule sets how far the loop trusts tasks someone else filed.
+**What:** a red main becomes a task. So do [crash reports](https://sentry.io/product/error-monitoring/) and bug reports from a tool like [Bugger](https://github.com/ky1ejs/Bugger), an open-source bug reporter I wrote for iOS apps, which land in the work tracker without me copying them over. A rule sets how far the loop trusts tasks someone else filed.
 
 ### 9. Telemetry and retros
 
-**Why:** every improvement in my last post came from me reading a run's transcripts and asking an agent to work out where the time and money went. That's a retro done by hand, once per run.
+**Why:** every improvement in [my last post](/posts/agent-loop-runs) came from me reading a run's transcripts and asking an agent to work out where the time and money went. That's a retro done by hand, once per run.
 
 **What:** each run's records are saved privately when a session ends, so I can chart cost, review rounds and idle time across runs and see what to fix next without a one-off analysis.
 
-The loop's own repo gets the same treatment as any project it works on. After a run, an agent reads its logs for where the loop got in its own way, like a hook that blocked the wrong thing or two instructions that disagreed, and files each one as an issue on the repo where the loop is defined. Cold reviews of the loop's own PRs add more. Those issues become the next round of fixes, so every run on any project makes the loop a little better for the next one.
+The loop's own repo gets the same treatment as any project it works on. After a run, an agent reads its logs for where the loop got in its own way, like a hook that blocked the wrong thing or two instructions that disagreed, and files each one as [an issue](https://github.com/ky1ejs/kstack/issues) on the repo where the loop is defined. Cold reviews of the loop's own PRs add more. Those issues become the next round of fixes, so every run on any project makes the loop a little better for the next one.
 
 ## Where each rule lives
 
@@ -366,4 +415,4 @@ The question I kept coming back to early on was whether all this belonged in a p
 
 If breaking a rule costs money or safety, it goes as low in that list as it can. Text gets followed most of the time, and most of the time isn't enough for a push to main.
 
-The other lesson was one home per rule. A week ago the merge gate was described in 13 files, and every review found a copy that had drifted. Now I try to keep each rule in one place with the rest linking to it, and decisions get their own records instead of piling into the agent guidance.
+The other lesson was one home per rule. A week ago the merge gate was described in 13 files, and every review found a copy that had drifted. Now I try to keep each rule in one place with the rest linking to it, and decisions get their own [records](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html) instead of piling into the agent guidance.

@@ -32,6 +32,48 @@ function svgProblems(source: string): string[] {
   return problems;
 }
 
+// Animation in a post's diagram sits in an aria-hidden .ks-motion group, which
+// prose.css hides for reduced motion, so the still diagram underneath must
+// carry the meaning. Each animated mark starts hidden, plays a set number of
+// times, stops on a tap and is never frozen, so the diagram ends still.
+function motionProblems(source: string): string[] {
+  const problems: string[] = [];
+  for (const [svg] of source.matchAll(/<svg[\s\S]*?<\/svg>/g)) {
+    if (!svg.includes("<animate")) continue;
+    const id = /^<svg[^>]*\sid="([^"]+)"/.exec(svg)?.[1];
+    // Cut out each motion group by counting nested <g> tags
+    let rest = svg;
+    const groups: string[] = [];
+    for (let start = rest.indexOf('<g class="ks-motion"'); start !== -1; start = rest.indexOf('<g class="ks-motion"')) {
+      let depth = 0;
+      let end = start;
+      for (const m of rest.slice(start).matchAll(/<g[\s>]|<\/g>/g)) {
+        depth += m[0] === "</g>" ? -1 : 1;
+        if (depth === 0) {
+          end = start + m.index + 4;
+          break;
+        }
+      }
+      groups.push(rest.slice(start, end));
+      rest = rest.slice(0, start) + rest.slice(end);
+    }
+    const name = id ?? svg.slice(0, 60);
+    if (rest.includes("<animate")) problems.push(`${name}: animation outside a ks-motion group`);
+    for (const group of groups) {
+      if (!/^<g class="ks-motion" aria-hidden="true"/.test(group)) problems.push(`${name}: ks-motion group isn't aria-hidden`);
+      for (const [, tag] of group.matchAll(/(<(?!animate)[a-z]\w*\b[^>]*>)(?=<animate)/g)) {
+        if (!/\sopacity="0"/.test(tag)) problems.push(`${name}: ${tag} doesn't start at opacity="0"`);
+      }
+      for (const [tag] of group.matchAll(/<animate(?:Motion)?\b[^>]*>/g)) {
+        if (tag.includes("indefinite")) problems.push(`${name}: ${tag} repeats forever`);
+        if (tag.includes('fill="freeze"')) problems.push(`${name}: ${tag} freezes`);
+        if (!id || !tag.includes(`end="${id}.click"`)) problems.push(`${name}: ${tag} doesn't stop on a tap`);
+      }
+    }
+  }
+  return problems;
+}
+
 describe("inline SVG in posts", () => {
   it.each(posts)("%s keeps its SVGs as raw HTML blocks", (file) => {
     expect(svgProblems(readFileSync(`${dir}/${file}`, "utf8"))).toEqual([]);
@@ -46,5 +88,30 @@ describe("inline SVG in posts", () => {
       "line 2: more after the <svg> opening tag",
       "line 2: no blank line before <svg>",
     ]);
+  });
+
+  it.each(posts)("%s keeps diagram motion optional and finite", (file) => {
+    expect(motionProblems(readFileSync(`${dir}/${file}`, "utf8"))).toEqual([]);
+  });
+
+  it("flags motion that can't be stopped or hidden", () => {
+    const svg = (body: string) => `<svg id="d" role="img">\n${body}\n</svg>`;
+    expect(motionProblems(svg('<circle r="6"><animate repeatCount="indefinite"/></circle>'))).toEqual([
+      "d: animation outside a ks-motion group",
+    ]);
+    expect(
+      motionProblems(svg('<g class="ks-motion"><circle r="6"><animate repeatCount="indefinite" fill="freeze"/></circle></g>')),
+    ).toEqual([
+      "d: ks-motion group isn't aria-hidden",
+      'd: <circle r="6"> doesn\'t start at opacity="0"',
+      'd: <animate repeatCount="indefinite" fill="freeze"/> repeats forever',
+      'd: <animate repeatCount="indefinite" fill="freeze"/> freezes',
+      'd: <animate repeatCount="indefinite" fill="freeze"/> doesn\'t stop on a tap',
+    ]);
+    expect(
+      motionProblems(
+        svg('<g class="ks-motion" aria-hidden="true"><g><circle r="6" opacity="0"><animate repeatCount="2" end="d.click"/></circle></g></g>'),
+      ),
+    ).toEqual([]);
   });
 });
