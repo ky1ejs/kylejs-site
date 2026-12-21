@@ -56,6 +56,8 @@ The three main takeaways I had from Lauren Tan's [All Code Is Slop (Except Mine)
 2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md).
 3. Your job as an engineer is to work on the quality systems and loop definition to durably scale the loop to produce reliable software that delivers the intended value consistently.
 
+Her talk also stated that 70%+ of her token spend is actually on PR review and verification, which she felt was the right approach.
+
 More reading:
 - [What's a "software factory" anyway? by Gergely Orosz](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory)
 - [Software Factories by Addy Osmani](https://addyosmani.com/blog/software-factories/)
@@ -130,7 +132,7 @@ How can human attention be optimized to make the most valuable and unlocking dec
 Existing code is one of the biggest influences on the quality that the next agent produces. Ensuring code health is rock solid as PRs merge at machine speed is vital if you want to prevent the factory from collapsing on itself. See ([Watching main and rollback](#7-watching-main-and-rollback)).
 
 ### 3. **Gold-standard automated review and PR merging.** 
-([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
+[Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback)
 
 ### 4. **Insights and feedback gathered into the front of the loop.** 
 Similarly to code health, with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
