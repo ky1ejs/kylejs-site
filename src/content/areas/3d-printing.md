@@ -4,7 +4,7 @@ mark: printing
 railLabel: "Printing"
 order: 2
 display: band
-why: "A hobby I started in the UK COVID lockdowns and have found permiating into all of my other hobbies: coffee, fishing, photograph, keyboards, homelabbing..."
+why: "A hobby I started in the UK COVID lockdowns and have found permeating into all of my other hobbies: coffee, fishing, photograph, keyboards, homelabbing..."
 media:
   layout: side
   images:

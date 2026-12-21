@@ -19,6 +19,7 @@ ignoreRegExpList:
   - /\[\^[\w-]+\]/g
 words:
   - Acaia
+  - Addy
   - Akers
   - anthrozoologist
   - awww
@@ -45,6 +46,7 @@ words:
   - Gridfinity
   - haha
   - Herzog
+  - homelabbing
   - keycaps
   - kstack
   - Lindgren
@@ -60,6 +62,7 @@ words:
   - nociceptors
   - normcore
   - Orosz
+  - Osmani
   - portafilter
   - portafilters
   - Printables
@@ -85,6 +88,7 @@ words:
   - tinkerings
   - wesbos
   - worktrees
+  - Yegge
   # Site and tooling
   - anthropics
   - backref

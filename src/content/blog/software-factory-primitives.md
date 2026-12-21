@@ -16,11 +16,18 @@ shareArt:
 > [!NOTE] Read with its companion post
 > I've split what I've learned from running autonomous software factories into two parts: the key primitives that make a factory effective (this post) and a detailed report of my journey from zero to full blown factory definition with those primitives: [](/posts/agent-loop-runs).
 
+**My software factory so far**, from eleven runs on four projects:
+
+- **178** pull requests merged, and none reverted
+- **192 hours** of loop time, with up to three loops at once
+- **60** decisions put to me, and everything else left to the agents
+- **About $26** a pull request at API list prices
+
 ## Introduction
 
-2026 is ending how it started: everyone is obssessed with spec-driven development and autonomous loops.
+2026 is ending how it started: everyone is obsessed with spec-driven development and autonomous loops.
 
-At the beginning of the year, most experiements with software factories (~autonomous loops) produced more hype than results, with the codebase often devolving into a slopping, unreasonable and buggy mess that couldn't be maintained.
+At the beginning of the year, most experiments with software factories (~autonomous loops) produced more hype than results, with the codebase often devolving into a slopping, unreasonable and buggy mess that couldn't be maintained.
 
 As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them effectively, along with the quality tooling and methodology, has also advanced significantly.
 
@@ -38,13 +45,13 @@ A software factory is a system of AI agents that takes raw work in (bugs, featur
 
 The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a [software factory](https://en.wikipedia.org/wiki/Software_factory) as an environment with "measures and controls for productivity and quality". Looping this environment without human invocation is a recent addition to the Software Factory term in the AI era. 
 
-As mentioned in Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), keeping track of the work and its quality is crucial to maintaining a healthy software factory. This is what our job as software engineers is becoming: ensure the quality bars and loop definition are such that the product can solve the targetted problem as rapidly as possible with indefinte consistent quality.
+As mentioned in Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), keeping track of the work and its quality is crucial to maintaining a healthy software factory. This is what our job as software engineers is becoming: ensure the quality bars and loop definition are such that the product can solve the targetted problem as rapidly as possible with indefinite consistent quality.
 
-Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty telemtry and metrics for years, its just that AI supercharges and amplifies the benefits of it. 
+Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty telemetry and metrics for years, its just that AI supercharges and amplifies the benefits of it. 
 
-## Futher watching/reading on Software Factories
+## Further watching/reading on Software Factories
 
-A recent splash in the software factory discussion has been Lauren Tan's [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) talk. The three main take aways I had are:
+A recent splash in the software factory discussion has been Lauren Tan's [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) talk. The three main takeaways I had are:
 1. AI is an amplifier – it will repeat the patterns and issues present in your codebase and processes.
 2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md)
 3. Your job as an engineer is to work on the quality systems and loop definition to durably scale the loop to produce reliable software that delivers the intended value consistently.
@@ -99,11 +106,11 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
   </g>
   <g class="ks-motion" aria-hidden="true">
     <g fill="var(--ks-accent)" fill-opacity="0.08" stroke="var(--ks-accent)" stroke-width="2.5">
-      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
-      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
-      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
+      <rect x="70" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;1;1;0;0" keyTimes="0;0.04;0.22;0.27;1"/></rect>
+      <rect x="270" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.25;0.29;0.47;0.52;1"/></rect>
+      <rect x="470" y="96" width="140" height="60" rx="6" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.5;0.54;0.72;0.77;1"/></rect>
     </g>
-    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="2" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="2" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
+    <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
   </g>
 </svg>
 
@@ -112,7 +119,7 @@ Maybe of the 13 primitives I'm going to describe below are mostly solved problem
 
 My bet is that the four below are the most pivotal and consequential components of a software factory and they're the ones that aren't solved problems for the majority of us (some companies have some fantastic internal solutions):
 
-If you can only focus on a few of the primitives, **focs on these**:
+If you can only focus on a few of the primitives, **focus on these**:
 
 ### 1. **Decisions and judgement routing from humans.** 
 How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
@@ -124,7 +131,7 @@ Existing code is one of the biggest influences on the quality that the next agen
 ([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
 
 ### 4. **Insights and feedback gathered into the front of the loop** 
-Similarly to 2. with AI being an amplifier and therefore existing code quality being highly influencial, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
+Similarly to 2. with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
 
 ## Additional key primitives for scaled companies
 When you have a huge codebases and a large number of product influencers driving direction, you'll probably want to prioritize these too
@@ -289,11 +296,11 @@ When the loop is running, I get notified by email from Orca about decisions that
     <text x="560" y="190" text-anchor="middle">answer</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
-    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="2" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
-    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="2" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M168 146 H272" keyPoints="0;1;1" keyTimes="0;0.15;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;1;1;0;0" keyTimes="0;0.02;0.15;0.18;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M512 112 C 548 92, 580 98, 600.5 122.5" keyPoints="0;0;1;1" keyTimes="0;0.2;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.19;0.21;0.4;0.43;1"/></circle>
+    <circle cx="616" cy="138" r="10" opacity="0" fill-opacity="0.3"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.56;0.6;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" end="dc-svg.click" path="M606 150 C 584 174, 548 176, 520 162" keyPoints="0;0;1;1" keyTimes="0;0.6;0.8;1" calcMode="linear"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0;0" keyTimes="0;0.59;0.61;0.8;0.83;1"/></circle>
+    <circle cx="60" cy="146" r="12" fill="none" stroke="var(--ks-accent)" stroke-width="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" end="dc-svg.click" values="0;0;1;1;0" keyTimes="0;0.82;0.86;0.96;1"/></circle>
   </g>
 </svg>
 
@@ -394,9 +401,9 @@ We went through Decisions in the section above which are one of the four foundat
     <text x="60" y="288" fill-opacity="0.55">Three tasks at once, each on its own branch and worktree</text>
   </g>
   <g class="ks-motion" aria-hidden="true" fill="var(--ks-accent)">
-    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="2" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
-    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="2" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="2" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" end="rn-svg.click" path="M134 110 H256 M260 100 C 234 72, 160 70, 136 94.6 M134 110 H256 H405 H590" calcMode="paced"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.03;0.95;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="2s" dur="6s" repeatCount="indefinite" end="rn-svg.click" path="M134 175 H590" calcMode="paced"/><animate begin="2s" attributeName="opacity" dur="6s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0" keyTimes="0;0.04;0.93;1"/></circle>
+    <circle r="6" opacity="0"><animateMotion begin="1s" dur="6s" repeatCount="indefinite" end="rn-svg.click" path="M134 230 H256" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/><animate begin="1s" attributeName="opacity" dur="6s" repeatCount="indefinite" end="rn-svg.click" values="0;1;1;0.35;0" keyTimes="0;0.05;0.4;0.9;1"/></circle>
   </g>
 </svg>
 

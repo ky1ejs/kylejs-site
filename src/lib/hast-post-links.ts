@@ -6,7 +6,7 @@ import { linkedPostId, postTitles } from "./post-titles.ts";
  * title, so the link never shows an old title.
  *
  * Input:  [](/posts/agent-loop-runs)   (a post link with empty text)
- * Output: <a href="/posts/agent-loop-runs" data-post-link="agent-loop-runs">Ten software factory runs: …</a>
+ * Output: <a href="/posts/agent-loop-runs" data-post-link="agent-loop-runs">Eleven software factory runs: …</a>
  *
  * A link with its own text or an image keeps it. A post link with empty text
  * that names no post fails the build. Astro caches rendered posts, so the
