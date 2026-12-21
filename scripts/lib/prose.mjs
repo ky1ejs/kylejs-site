@@ -144,6 +144,16 @@ function paragraphProblems(tree) {
     if (parent?.type === "blockquote" && CALLOUT_TITLE.test(text)) return;
     if (text.split(/\s+/).length < PARAGRAPH_WORDS) return;
     if (SENTENCE_END.test(text)) return;
+    // A lead-in that ends with a colon, then a link on the next line.
+    const lastText = children.findLast((child) => child.type === "text");
+    const afterLastText = children.slice(children.indexOf(lastText) + 1);
+    if (
+      afterLastText.length > 0 &&
+      afterLastText.every((child) => STANDALONE.has(child.type)) &&
+      lastText.value.trim().endsWith(":")
+    ) {
+      return;
+    }
     problems.push({
       line: paragraph.position.end.line,
       message: "Paragraph has no full stop at the end",

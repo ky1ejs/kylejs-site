@@ -159,6 +159,9 @@ describe("proseProblems", () => {
       "Off to the coast for the week (yay 🎉)",
       "",
       "Step one is the very first step here 1️⃣",
+      "",
+      "The video that shows the whole technique is here:",
+      "https://www.youtube.com/watch?v=abc",
     ].join("\n");
     expect(await messages(text)).toEqual([]);
   });
