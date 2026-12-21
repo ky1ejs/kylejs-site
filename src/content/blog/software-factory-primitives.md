@@ -115,7 +115,7 @@ You can read a deep dive into my runs so far with my loop in this post: [](/post
 </svg>
 
 ## The primitives you should focus on the most
-Many of the nine primitives and four foundations I'm going to describe below are mostly solved problems by now. It's that you have them. 
+Many of the nine primitives and four foundations I'm going to describe below are mostly solved problems by now. 
 
 My bet is that the four below are the most pivotal and consequential components of a software factory and they're the ones that aren't solved problems for the majority of us (some companies have some fantastic internal solutions):
 
