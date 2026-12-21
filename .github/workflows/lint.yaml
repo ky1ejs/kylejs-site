@@ -25,5 +25,7 @@ jobs:
         run: pnpm run lint
       - name: Check spelling
         run: pnpm check:spelling
+      - name: Check prose
+        run: pnpm check:prose
       - name: Knip
         run: pnpm run knip

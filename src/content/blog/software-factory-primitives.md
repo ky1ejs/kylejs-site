@@ -14,7 +14,7 @@ shareArt:
 ---
 
 > [!NOTE] Read with its companion post
-> I've split what I've learned from running autonomous software factories into two parts: the key primitives that make a factory effective (this post) and a detailed report of my journey from zero to full blown factory definition with those primitives: [](/posts/agent-loop-runs).
+> I've split what I've learned from running autonomous software factories into two parts: the key primitives that make a factory effective (this post) and a detailed report of my journey from zero to full-blown factory definition with those primitives: [](/posts/agent-loop-runs).
 
 **My software factory so far**, from eleven runs on four projects:
 
@@ -41,19 +41,19 @@ In other words, I was ready to cross over from level 7 to level 8 of Steve Yegge
 
 ## What is a software factory?
 
-A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans only focusing on setting the goals and sometimes signing off at a few gates or providing direction when unknowns are unearthed through iteration. Agents plan and split the work, build in parallel, and a separate agent reviews each change, ship the PRs themselves, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
+A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans only focusing on setting the goals and sometimes signing off at a few gates or providing direction when unknowns are unearthed through iteration. Agents plan and split the work and build in parallel, a separate agent reviews each change, agents ship the PRs themselves, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
 The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a [software factory](https://en.wikipedia.org/wiki/Software_factory) as an environment with "measures and controls for productivity and quality". Looping this environment without human invocation is a recent addition to the Software Factory term in the AI era. 
 
 As mentioned in Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), keeping track of the work and its quality is crucial to maintaining a healthy software factory. This is what our job as software engineers is becoming: ensure the quality bars and loop definition are such that the product can solve the targeted problem as rapidly as possible with indefinite consistent quality.
 
-Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty of telemetry and metrics for years, it's just that AI supercharges and amplifies the benefits of them. 
+Bob highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty of telemetry and metrics for years, it's just that AI supercharges and amplifies the benefits of them. 
 
 ## Further watching/reading on Software Factories
 
 The three main takeaways I had from Lauren Tan's [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) talk are:
 1. AI is an amplifier – it will repeat the patterns and issues present in your codebase and processes.
-2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md)
+2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md).
 3. Your job as an engineer is to work on the quality systems and loop definition to durably scale the loop to produce reliable software that delivers the intended value consistently.
 
 More reading:
@@ -62,9 +62,9 @@ More reading:
 
 ## How I landed on and tested these primitives
 
-I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, [Cut](https://cut.watch) and [Pillar](https://github.com/ky1ejs/pillar); one macOS app, [PR Bar](https://github.com/ky1ejs/pr-bar); and a handful of services running in my [homelab](https://github.com/ky1ejs/homelab)) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
+I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, [Cut](https://cut.watch) and [Pillar](https://github.com/ky1ejs/pillar); one macOS app, [PR Bar](https://github.com/ky1ejs/pr-bar); and a handful of services running in my [homelab](https://github.com/ky1ejs/homelab)) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost-effective way.
 
-You can read a deep dive of my runs so far with my loop in this post: [](/posts/agent-loop-runs).
+You can read a deep dive into my runs so far with my loop in this post: [](/posts/agent-loop-runs).
 
 ### `agent-loop`
 *[See here in kstack](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)*
@@ -121,25 +121,25 @@ My bet is that the four below are the most pivotal and consequential components 
 
 If you can only focus on a few of the primitives, **focus on these**:
 
-### Decisions and judgement routing from humans
+### 1. **Decisions and judgement routing from humans.** 
 How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
 
-### Code health monitoring and auto-fixing
+### 2. **Code health monitoring and auto-fixing.** 
 Existing code is one of the biggest influences on the quality that the next agent produces. Ensuring code health is rock solid as PRs merge at machine speed is vital if you want to prevent the factory from collapsing on itself. See ([Watching main and rollback](#7-watching-main-and-rollback)).
 
-### Gold standard automated review and PR merging
+### 3. **Gold-standard automated review and PR merging.** 
 ([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
 
-### Insights and feedback gathered into the front of the loop
+### 4. **Insights and feedback gathered into the front of the loop.** 
 Similarly to code health, with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
 
 ## Additional key primitives for scaled companies
 When you have a huge codebase and a large number of product influencers driving direction, you'll probably want to prioritize these too.
 
-### Great spec and strategy governance and retrieval
+### 5. **Great spec and strategy governance and retrieval.** 
 Without this, the scale of changes will get out of congruency with a holistic product direction and sense of taste (enshittification at machine speed). ([Specs and strategy](#specs-and-strategy))
 
-### A few orchestrating agents who bring continuity to the end-to-end flow
+### 6. **A few orchestrating agents who bring continuity to the end-to-end flow.** 
 Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
 
 ## All the primitives at a glance
@@ -147,7 +147,7 @@ Without this, the chain reaction of agents at each stage could lead to wastage a
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 426" width="100%" role="img" aria-label="Nine primitives in three stages, Plan, Run, and Ship and learn, all standing on four foundations that run under every stage: decisions, the work tracker, specs and strategy, and engineering rules." style="max-width:680px;font-size:13px;font-family:inherit">
 <g fill="currentColor"><rect x="20" y="38" width="200" height="178" rx="8" fill-opacity="0.04"/><text x="20" y="24" font-weight="600">Plan</text><rect x="30" y="50" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="40" y="78" font-size="11" fill-opacity="0.55">1</text><text x="54" y="78" font-weight="600" font-size="12">Goal definition</text><rect x="30" y="104" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="40" y="124" font-size="11" fill-opacity="0.55">2</text><text x="54" y="124" font-weight="600" font-size="12">Decomposition into</text><text x="54" y="139" font-weight="600" font-size="12">a task graph</text><rect x="30" y="158" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="40" y="178" font-size="11" fill-opacity="0.55">3</text><text x="54" y="178" font-weight="600" font-size="12">Acceptance criteria and</text><text x="54" y="193" font-weight="600" font-size="12">evidence requirements</text><rect x="240" y="38" width="200" height="178" rx="8" fill-opacity="0.04"/><text x="240" y="24" font-weight="600">Run</text><rect x="250" y="50" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="260" y="70" font-size="11" fill-opacity="0.55">4</text><text x="274" y="70" font-weight="600" font-size="12">Orchestration, isolation</text><text x="274" y="85" font-weight="600" font-size="12">and ownership</text><rect x="250" y="104" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="260" y="132" font-size="11" fill-opacity="0.55">5</text><text x="274" y="132" font-weight="600" font-size="12">Capped cold review</text><rect x="250" y="158" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="260" y="178" font-size="11" fill-opacity="0.55">6</text><text x="274" y="178" font-weight="600" font-size="12">Guardrails, budget</text><text x="274" y="193" font-weight="600" font-size="12">and stop rules</text><rect x="460" y="38" width="200" height="178" rx="8" fill-opacity="0.04"/><text x="460" y="24" font-weight="600">Ship and learn</text><rect x="470" y="50" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="480" y="70" font-size="11" fill-opacity="0.55">7</text><text x="494" y="70" font-weight="600" font-size="12">Watching main</text><text x="494" y="85" font-weight="600" font-size="12">and rollback</text><rect x="470" y="104" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="480" y="132" font-size="11" fill-opacity="0.55">8</text><text x="494" y="132" font-weight="600" font-size="12">Signal intake</text><rect x="470" y="158" width="180" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="480" y="186" font-size="11" fill-opacity="0.55">9</text><text x="494" y="186" font-weight="600" font-size="12">Telemetry and retros</text><rect x="20" y="224" width="640" height="36" rx="6" fill-opacity="0.12"/><text x="36" y="247" font-weight="600" font-size="12.5">Decisions</text><text x="644" y="247" text-anchor="end" font-size="12" fill-opacity="0.6">what you decided, and what waits on you</text><rect x="20" y="268" width="640" height="36" rx="6" fill-opacity="0.12"/><text x="36" y="291" font-weight="600" font-size="12.5">Work tracker</text><text x="644" y="291" text-anchor="end" font-size="12" fill-opacity="0.6">goals, tasks and who owns what</text><rect x="20" y="312" width="640" height="36" rx="6" fill-opacity="0.12"/><text x="36" y="335" font-weight="600" font-size="12.5">Specs and strategy</text><text x="644" y="335" text-anchor="end" font-size="12" fill-opacity="0.6">where the product is going</text><rect x="20" y="356" width="640" height="36" rx="6" fill-opacity="0.12"/><text x="36" y="379" font-weight="600" font-size="12.5">Engineering rules</text><text x="644" y="379" text-anchor="end" font-size="12" fill-opacity="0.6">how software gets built</text><text x="340" y="414" text-anchor="middle" fill-opacity="0.55">Every stage stands on the same four foundations</text></g></svg>
 
-| #   | Stage             | Primitive                                     | Type <span class="ks-tip"><button type="button" class="ks-tip-button" aria-label="What the Type column means" aria-describedby="tip-type">?</button><span role="tooltip" id="tip-type" class="ks-tip-text">The Type column says what kind of thing each primitive is:<br><strong>Process:</strong> something the loop runs, like a review or watching main.<br><strong>Record:</strong> something written down that agents read later, like specs, rules and decisions.<br><strong>Tool:</strong> something the loop works in, like the work tracker.<br>A process that leaves a record is both, like goal definition, which leaves a goal in the work tracker.</span></span> | Lives In <span class="ks-tip"><button type="button" class="ks-tip-button" aria-label="What the Lives In column means" aria-describedby="tip-lives-in">?</button><span role="tooltip" id="tip-lives-in" class="ks-tip-text">The Lives In column says where each primitive sits. Every process is written in the loop's skill, so the column names what else it touches:<br><strong>Wiki:</strong> long lived docs the agents read into their context.<br><strong>Work tracker, Git, PR, CI, code host:</strong> tools the loop calls, and where most records end up.<br><strong>Hooks:</strong> the harness. Scripts that run outside the agent and block or check what it does.<br><strong>Private bucket:</strong> each run's saved records.</span></span> |
+| #   | Stage             | Primitive                                     | Type <span class="ks-tip"><button type="button" class="ks-tip-button" aria-label="What the Type column means" aria-describedby="tip-type">?</button><span role="tooltip" id="tip-type" class="ks-tip-text">The Type column says what kind of thing each primitive is:<br><strong>Process:</strong> something the loop runs, like a review or watching main.<br><strong>Record:</strong> something written down that agents read later, like specs, rules and decisions.<br><strong>Tool:</strong> something the loop works in, like the work tracker.<br>A process that leaves a record is both, like goal definition, which leaves a goal in the work tracker.</span></span> | Lives In <span class="ks-tip"><button type="button" class="ks-tip-button" aria-label="What the Lives In column means" aria-describedby="tip-lives-in">?</button><span role="tooltip" id="tip-lives-in" class="ks-tip-text">The Lives In column says where each primitive sits. Every process is written in the loop's skill, so the column names what else it touches:<br><strong>Wiki:</strong> long-lived docs the agents read into their context.<br><strong>Work tracker, Git, PR, CI, code host:</strong> tools the loop calls, and where most records end up.<br><strong>Hooks:</strong> the harness. Scripts that run outside the agent and block or check what it does.<br><strong>Private bucket:</strong> each run's saved records.</span></span> |
 | --- | ----------------- | --------------------------------------------- | ---------------- | -------------------------------- |
 |     | 🧱 Foundation     | Specs and strategy                            | Record           | Wiki                             |
 |     | 🧱 Foundation     | Engineering rules                             | Record           | Wiki + CI                        |
@@ -217,12 +217,12 @@ Without this, the chain reaction of agents at each stage could lead to wastage a
 
 Prior to experimenting with loops, all the primitives listed in the table above are things that most of us have been using separately, without a loop, for most of 2026. Decisions are something I've not seen handled in the way I've been using them, so they're the thing I want to highlight in this post.
 
-Decisions are a record of something an agent cannot move forward without your direction or action on. We've had these for most of 2026 within the chat scroll of an agent session; they usually put up a question, some options with a recommended one and a free text field if none of the options match what you want.
+Decisions are a record of something an agent cannot move forward on without your direction or action. We've had these for most of 2026 within the chat scroll of an agent session; they usually put up a question, some options with a recommended one and a free-text field if none of the options match what you want.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Mock-up of an agent asking for a decision in its chat: a question, three numbered options with one recommended, and a last option to type your own answer." style="max-width:680px;font-size:13px;font-family:inherit">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="100%" role="img" aria-label="Mock-up of an agent asking for a decision in its chat: a question, two options with one recommended, and a third to type your own answer." style="max-width:680px;font-size:13px;font-family:inherit">
 <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><rect x="20" y="10" width="640" height="270" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/><path d="M20 40 H660" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/><circle cx="40" cy="25" r="5" fill="currentColor" fill-opacity="0.25"/><circle cx="58" cy="25" r="5" fill="currentColor" fill-opacity="0.25"/><circle cx="76" cy="25" r="5" fill="currentColor" fill-opacity="0.25"/><text x="340" y="29" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.5">agent session</text><rect x="36" y="120" width="608" height="44" rx="4" fill="var(--ks-accent)" fill-opacity="0.10"/><text x="44.0" y="64" fill="currentColor">● I need one answer before I can wire up crash reporting.</text><text x="59.6" y="104" fill="currentColor" font-weight="700">Which crash reporter should the app use?</text><text x="59.6" y="136" fill="var(--ks-accent)" font-weight="700">&gt; 1. Sentry (recommended)</text><text x="98.6" y="154" fill="currentColor" fill-opacity="0.55">Free tier covers the volume and has an iOS SDK</text><text x="75.2" y="180" fill="currentColor">2. Firebase Crashlytics</text><text x="98.6" y="198" fill="currentColor" fill-opacity="0.55">Free, but adds Google's SDK to the app</text><text x="75.2" y="224" fill="currentColor">3. Type something else…</text><text x="59.6" y="264" fill="currentColor" fill-opacity="0.55">Enter to select · arrows to move · Esc to cancel</text><text x="340" y="300" text-anchor="middle" fill="currentColor" fill-opacity="0.55" font-size="12" font-family="inherit">A mock-up of a decision asked in an agent's chat</text></g></svg>
 
-When you're running at loop speed, with 3+ sub-agents working on separate tasks, progress floods into the agent session non-stop. Each question and its context get buried, so finding and managing decisions in the scrollback becomes hard work.
+When you're running at loop speed, with 3+ subagents working on separate tasks, progress floods into the agent session non-stop. Each question and its context get buried, so finding and managing decisions in the scrollback becomes hard work.
 
 So, I moved decisions out of the chat and into my work management tool, [Orca](https://github.com/ky1ejs/orca) (you can think of it as my own version of [Jira](https://www.atlassian.com/software/jira) or [Linear](https://linear.app)).
 
@@ -233,7 +233,7 @@ So, I moved decisions out of the chat and into my work management tool, [Orca](h
 <figcaption>Decisions waiting on me in Orca, in a demo workspace.</figcaption>
 </figure>
 
-When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its sub-agents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
+When the loop is running, I get notified by email from Orca about decisions that wait on me. The decision shows me which work is blocked by the decision and the loop does its best to find other things to keep its subagents busy with until it has an answer for the decision, polling or listening via webhook to Orca.
 
 <figure class="ks-screens">
 
@@ -307,7 +307,7 @@ When the loop is running, I get notified by email from Orca about decisions that
 Decisions have become my judgement router – this is where I give the most value to my efforts across all my loops. It also naturally creates a log of all our past reasoning, which is gold for future product changes, bug fixing efforts and more.
 
 **How the loop handles them:**
-- **Where they live:** The work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's [adapters](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop/skills/agent-loop/trackers) define how [Decisions](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/DECISIONS.md) are stored and managed.
+- **Where they live:** the work tracker stores them. My agent-loop has adapters for various work trackers. Orca, my own work tracker tool, has a first-class model for Decisions. Where trackers do not have this, the loop's [adapters](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop/skills/agent-loop/trackers) define how [Decisions](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/skills/agent-loop/DECISIONS.md) are stored and managed.
 - **No repeats:** before raising a decision, an agent checks the open ones. If one already asks the same thing, it adds its task to that one.
 - **Up front:** when the loop takes a goal, it asks everything only I can answer in one batch, so I'm not pulled in halfway through.
 - **Waiting:** the task that waits gives up its slot. The loop checks for my answer less often the longer it waits, and stops once my answer is the only thing left.
@@ -319,7 +319,7 @@ Now let's get into all the other primitives...
 
 ## 🧱 Foundations
 
-We went through Decisions in the section above which are one of the four foundations. The other three aren't steps in the loop either. Every agent reads them, at every stage: the loop shapes tasks with them, authors build to them and the reviewer checks against them.
+We went through Decisions, one of the four foundations, in the section above. The other three aren't steps in the loop either. Every agent reads them, at every stage: the loop shapes tasks with them, authors build to them and the reviewer checks against them.
 
 ### Specs and strategy
 
@@ -335,7 +335,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 ### Work tracker
 
-**Why:** the work tracker is the message broker between the parent agent and its subagents. Task data, who owns them, progress and decisions all pass through it rather than through any one agent's memory, so a run survives a restart, context windows are clean and humans can see progress and what's blocked at a glance.
+**Why:** the work tracker is the message broker between the parent agent and its subagents. Tasks, who owns them, progress and decisions all pass through it rather than through any one agent's memory, so a run survives a restart, context windows are clean and humans can see progress and what's blocked at a glance.
 
 **What:** goals, tasks, their links and decisions all live in the work tracker. When an author takes a task, the task is assigned to it and it owns it: it moves the status, writes progress comments and records its stage, and it checks it's still the owner before every write. After every check-in and every stop, the parent comments on the goal item, so the goal's comments read as a running log of the run. When a run restarts, it reads the newest of those comments first, and if the run was waiting on me and nothing has changed, it stops without writing anything. The loop has [adapters](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop/skills/agent-loop/trackers) for [Orca](https://github.com/ky1ejs/orca) (my own work tracker), GitHub Issues, GitHub Projects, Linear, Jira and Asana, and each one is proven on a live run. Reading state back costs tokens, so agents ask the work tracker for just the fields they need rather than whole items.
 
@@ -429,7 +429,7 @@ We went through Decisions in the section above which are one of the four foundat
 
 **What:** [branch rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) on the code host are the real guard, because they hold whichever agent runs. The loop checks them when it takes a goal. [A hook](https://github.com/ky1ejs/kstack/blob/main/plugins/agent-loop/harness/hard-stops.sh) blocks the rest: pushes to main or off the loop's prefix, credential files, the gate workflows and repo settings. CI is otherwise the loop's to change, but weakening a check needs me. When a repo's settings drift from what the loop expects, it reports that instead of quietly working around it. The hook keeps a short deny list rather than a case for every gap a reviewer finds, and it's verified in Claude Code, Codex and Cursor alike.
 
-A run stops as done, waiting, failing, blocked or over budget, and each stop says what the next agent should do first. Over budget means a dollar limit, not a count of turns, and a kill switch stops every agent in the run at once. To keep cost down, subagents report back to the parent in ten lines, each goal gets a fresh parent, the parent clears its context past about 200,000 tokens, only the parent runs on the top model, and no subagent sits on an expiring cache while it waits for CI.
+A run stops as done, waiting, failing, blocked or over budget, and each stop says what the next agent should do first. Over budget means a dollar limit, not a count of turns, and a kill switch stops every agent in the run at once. To keep cost down, subagents report back to the parent in ten lines, each goal gets a fresh parent, the parent restarts past about 250,000 tokens, only the parent runs on the top model, and no subagent sits on an expiring cache while it waits for CI.
 
 ## 🚀 Ship and learn
 

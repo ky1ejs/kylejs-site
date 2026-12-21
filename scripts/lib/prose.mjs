@@ -1,0 +1,105 @@
+// Grammar slips in site content that the spelling check can't see, because
+// every word is spelled right: a doubled word ("the the"), "a" or "an" before
+// the wrong sound ("a automated"), "its" where "it's" is meant ("its just"),
+// and a list where some items end with a full stop and others don't.
+// Each check is narrow on purpose, so it fails CI only on a real mistake.
+import { toString } from "mdast-util-to-string";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import remarkRetext from "remark-retext";
+import retextEnglish from "retext-english";
+import retextIndefiniteArticle from "retext-indefinite-article";
+import retextRepeatedWords from "retext-repeated-words";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
+import { VFile } from "vfile";
+
+// Words that can't follow the possessive "its", so "its" there means "it's".
+const ITS_BEFORE = ["a", "an", "the", "just", "not", "been", "going", "got"];
+const itsPattern = new RegExp(`\\bits (${ITS_BEFORE.join("|")})\\b`, "gi");
+
+// Repeats that are written that way on purpose, keyed by the repeated word.
+// Add one here only for a repeat a post means, like "tomato tomato".
+const INTENTIONAL_REPEATS = new Set(["etc.", "tomato"]);
+
+// A list item counts as a sentence when it has at least this many words.
+// Shorter items, like a list of links or names, rarely take a full stop.
+const SENTENCE_WORDS = 6;
+
+// Frontmatter is YAML, not prose: blank it out but keep the line numbers.
+const withoutFrontmatter = (text) =>
+  text.replace(/^---\n[\s\S]*?\n---\n/, (block) => block.replace(/[^\n]/g, ""));
+
+const english = unified()
+  .use(retextEnglish)
+  .use(retextRepeatedWords)
+  .use(retextIndefiniteArticle);
+
+function itsProblems(tree) {
+  const problems = [];
+  visit(tree, "text", (node) => {
+    for (const match of node.value.matchAll(itsPattern)) {
+      problems.push({
+        line: node.position.start.line,
+        message: `Use "it's" (it is) instead of "its" in "${match[0]}"`,
+      });
+    }
+  });
+  return problems;
+}
+
+function lastText(item) {
+  const blocks = item.children.filter((child) => child.type === "paragraph");
+  return blocks.length ? toString(blocks.at(-1)).trim() : "";
+}
+
+function listProblems(tree) {
+  const problems = [];
+  visit(tree, "list", (list) => {
+    const items = list.children.map((item) => ({ item, text: lastText(item) }));
+    if (items.length < 2) return;
+    if (items.some(({ text }) => text.split(/\s+/).length < SENTENCE_WORDS)) {
+      return;
+    }
+    const ended = items.filter(({ text }) => /[.!?]["')’”]?$/.test(text));
+    // Flag only the odd ones out: more than half the items end with a full stop.
+    // A list split evenly is more often a choice than a slip, so it passes.
+    if (ended.length === items.length || ended.length * 2 <= items.length) {
+      return;
+    }
+    for (const { item, text } of items) {
+      if (ended.some((done) => done.item === item)) continue;
+      if (/[:;,]$/.test(text)) continue;
+      problems.push({
+        line: item.position.end.line,
+        message: `List item has no full stop, but ${ended.length} of the ${items.length} items in its list do`,
+      });
+    }
+  });
+  return problems;
+}
+
+/** Problems in one Markdown or MDX file, each with a line and a message. */
+export async function proseProblems(text, path = "file.md") {
+  const parser = unified().use(remarkParse);
+  if (path.endsWith(".mdx")) parser.use(remarkMdx);
+  const source = withoutFrontmatter(text);
+  const tree = parser.parse(source);
+
+  const file = new VFile({ path, value: source });
+  await unified().use(remarkRetext, english).run(tree, file);
+  const retextProblems = file.messages
+    .filter(
+      (message) =>
+        message.source !== "retext-repeated-words" ||
+        !INTENTIONAL_REPEATS.has(message.actual?.split(/\s+/)[0]),
+    )
+    .map((message) => ({
+      line: message.line,
+      message: message.reason,
+    }));
+
+  return [...retextProblems, ...itsProblems(tree), ...listProblems(tree)].sort(
+    (a, b) => a.line - b.line,
+  );
+}
