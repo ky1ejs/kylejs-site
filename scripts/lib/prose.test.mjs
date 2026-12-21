@@ -141,6 +141,40 @@ describe("proseProblems", () => {
     expect(await messages(text)).toEqual([]);
   });
 
+  it("passes callout titles, footnotes, captions and emoji endings", async () => {
+    const text = [
+      "> [!NOTE] Things to remember before you start",
+      ">",
+      "> - an item in the callout",
+      "",
+      "![A screenshot of the app](a.png)",
+      "*An italic caption under the screenshot*",
+      "",
+      "A sentence with a footnote at the end.[^a]",
+      "",
+      "[^a]: Smith et al, A study of fish in rivers 2003",
+      "",
+      "We finished the whole thing in a day 👍🏽",
+      "",
+      "Off to the coast for the week (yay 🎉)",
+      "",
+      "Step one is the very first step here 1️⃣",
+    ].join("\n");
+    expect(await messages(text)).toEqual([]);
+  });
+
+  it("still checks words in table cells", async () => {
+    const text = [
+      "| Note |",
+      "| --- |",
+      "| We reached the the end with a apple. |",
+    ].join("\n");
+    expect(await messages(text)).toEqual([
+      "3 Unexpected repeated `the`, remove one occurrence",
+      "3 Unexpected article `a` before `apple`, expected `an`",
+    ]);
+  });
+
   it("skips frontmatter and keeps line numbers", async () => {
     const text = ["---", "title: the the", "---", "", "The the end."].join(
       "\n",

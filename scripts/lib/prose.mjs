@@ -36,10 +36,14 @@ const SENTENCE_WORDS = 6;
 // ones are usually labels, like "Calories: 2200" or a "See here" link.
 const PARAGRAPH_WORDS = 6;
 
-// Ends a sentence: a full stop, ?, !, :, ; or …, then any closing quotes or
-// brackets, or an emoji, which these posts use to end a sentence.
+// Ends a sentence: a full stop, ?, !, :, ; or …, or an emoji (with any skin
+// tone, flag or keycap parts), which these posts use to end a sentence, then
+// any closing quotes or brackets.
 const SENTENCE_END =
-  /(?:[.!?:;…]["'’”)\]]*|\p{Extended_Pictographic}\uFE0F?)$/u;
+  /(?:[.!?:;…]|(?:[\p{Extended_Pictographic}\p{Regional_Indicator}]|\u20E3)(?:[\p{Emoji_Modifier}\p{Regional_Indicator}\p{Extended_Pictographic}]|\uFE0F|\u200D|\u20E3)*)["'’”)\]]*$/u;
+
+// A callout's title on a line of its own, like "[!NOTE] Before you start".
+const CALLOUT_TITLE = /^\[![A-Za-z]+\][+-]?[^\n]*$/;
 
 // A paragraph that is only a link, an image, emphasis, HTML or an MDX
 // component, like a bold TL;DR or an italic "See here" line, isn't a sentence.
@@ -126,13 +130,18 @@ function listProblems(tree) {
 function paragraphProblems(tree) {
   const problems = [];
   visit(tree, "paragraph", (paragraph, _index, parent) => {
-    if (parent?.type === "listItem") return;
+    if (parent?.type === "listItem" || parent?.type === "footnoteDefinition") {
+      return;
+    }
     const children = paragraph.children.filter(
       (child) => !(child.type === "text" && !child.value.trim()),
     );
     if (children.length === 1 && STANDALONE.has(children[0].type)) return;
     if (children.every((child) => MEDIA.has(child.type))) return;
+    // Only links, images and emphasis, like an image with an italic caption.
+    if (!children.some((child) => child.type === "text")) return;
     const text = toString(paragraph).trim();
+    if (parent?.type === "blockquote" && CALLOUT_TITLE.test(text)) return;
     if (text.split(/\s+/).length < PARAGRAPH_WORDS) return;
     if (SENTENCE_END.test(text)) return;
     problems.push({
@@ -145,10 +154,18 @@ function paragraphProblems(tree) {
 
 /** Problems in one Markdown or MDX file, each with a line and a message. */
 export async function proseProblems(text, path = "file.md") {
-  const parser = unified().use(remarkParse).use(remarkGfm);
-  if (path.endsWith(".mdx")) parser.use(remarkMdx);
   const source = withoutFrontmatter(text);
-  const tree = parser.parse(source);
+  const parse = (...plugins) => {
+    const parser = unified().use(remarkParse);
+    for (const plugin of plugins) parser.use(plugin);
+    if (path.endsWith(".mdx")) parser.use(remarkMdx);
+    return parser.parse(source);
+  };
+  // The word checks read plain Markdown, where a table row is text they
+  // check; under GFM their converter skips table cells. The full-stop check
+  // needs GFM, so it doesn't read a table row or footnote as a paragraph.
+  const tree = parse();
+  const gfmTree = parse(remarkGfm);
 
   const file = new VFile({ path, value: source });
   await unified().use(remarkRetext, english).run(tree, file);
@@ -167,6 +184,6 @@ export async function proseProblems(text, path = "file.md") {
     ...retextProblems,
     ...itsProblems(tree),
     ...listProblems(tree),
-    ...paragraphProblems(tree),
+    ...paragraphProblems(gfmTree),
   ].sort((a, b) => a.line - b.line);
 }
