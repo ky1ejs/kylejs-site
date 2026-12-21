@@ -56,6 +56,8 @@ The three main takeaways I had from Lauren Tan's [All Code Is Slop (Except Mine)
 2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md).
 3. Your job as an engineer is to work on the quality systems and loop definition to durably scale the loop to produce reliable software that delivers the intended value consistently.
 
+Her talk also stated that 70%+ of her token spend is actually on PR review and verification, which she felt was the right approach.
+
 More reading:
 - [What's a "software factory" anyway? by Gergely Orosz](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory)
 - [Software Factories by Addy Osmani](https://addyosmani.com/blog/software-factories/)
@@ -115,20 +117,22 @@ You can read a deep dive into my runs so far with my loop in this post: [](/post
 </svg>
 
 ## The primitives you should focus on the most
-Many of the nine primitives and four foundations I'm going to describe below are mostly solved problems by now. It's that you have them. 
+Many of the nine primitives and four foundations I'm going to describe below are mostly solved problems by now. You probably use them individually or collectively already today.
 
 My bet is that the four below are the most pivotal and consequential components of a software factory and they're the ones that aren't solved problems for the majority of us (some companies have some fantastic internal solutions):
 
 If you can only focus on a few of the primitives, **focus on these**:
 
 ### 1. **Decisions and judgement routing from humans.** 
+One of the assumed properties of Software Factories earlier in the year was that they were totally automated and unattended. They shouldn't be, of course. Decisions that need you or the best subject matter expert need to be routed efficiently to keep the loop moving and optimize the impact made using your time.
+
 How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
 
 ### 2. **Code health monitoring and auto-fixing.** 
 Existing code is one of the biggest influences on the quality that the next agent produces. Ensuring code health is rock solid as PRs merge at machine speed is vital if you want to prevent the factory from collapsing on itself. See ([Watching main and rollback](#7-watching-main-and-rollback)).
 
 ### 3. **Gold-standard automated review and PR merging.** 
-([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
+[Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback)
 
 ### 4. **Insights and feedback gathered into the front of the loop.** 
 Similarly to code health, with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
@@ -204,7 +208,7 @@ Without this, the chain reaction of agents at each stage could lead to wastage a
   </g>
   <g fill="currentColor">
     <rect x="20" y="276" width="12" height="12" rx="2" fill-opacity="0.12"/>
-    <text x="40" y="286" font-size="12" fill-opacity="0.6">Foundations: long lived, outside any one goal</text>
+    <text x="40" y="286" font-size="12" fill-opacity="0.6">Foundations: long-lived, outside any one goal</text>
   </g>
 </svg>
 

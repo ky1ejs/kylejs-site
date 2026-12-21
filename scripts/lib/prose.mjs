@@ -1,6 +1,6 @@
 // Grammar slips in site content that the spelling check can't see, because
 // every word is spelled right: a doubled word ("the the"), "a" or "an" before
-// the wrong sound ("a automated"), "its" where "it's" is meant ("its just"),
+// the wrong sound ("a automated"), "its" where "it's" is meant ("its just that"),
 // and a list where some items end with a full stop and others don't.
 // Each check is narrow on purpose, so it fails CI only on a real mistake.
 import { toString } from "mdast-util-to-string";
@@ -15,8 +15,12 @@ import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 
 // Words that can't follow the possessive "its", so "its" there means "it's".
-const ITS_BEFORE = ["a", "an", "the", "just", "not", "been", "going", "got"];
-const itsPattern = new RegExp(`\\bits (${ITS_BEFORE.join("|")})\\b`, "gi");
+// "just" can ("its just verdict"), so it counts only before one of these.
+const ITS_BEFORE = ["a", "an", "the", "been", "got", "just (?:that|a|an|the)"];
+const itsPattern = new RegExp(
+  `\\bits\\s+(${ITS_BEFORE.map((word) => word.replaceAll(" ", "\\s+")).join("|")})\\b`,
+  "gi",
+);
 
 // Repeats that are written that way on purpose, keyed by the repeated word.
 // Add one here only for a repeat a post means, like "tomato tomato".
@@ -40,23 +44,31 @@ function itsProblems(tree) {
   visit(tree, "text", (node) => {
     for (const match of node.value.matchAll(itsPattern)) {
       problems.push({
-        line: node.position.start.line,
-        message: `Use "it's" (it is) instead of "its" in "${match[0]}"`,
+        line:
+          node.position.start.line +
+          (node.value.slice(0, match.index).match(/\n/g)?.length ?? 0),
+        message: `Use "it's" (it is) instead of "its" in "${match[0].replace(/\s+/g, " ")}"`,
       });
     }
   });
   return problems;
 }
 
-function lastText(item) {
-  const blocks = item.children.filter((child) => child.type === "paragraph");
-  return blocks.length ? toString(blocks.at(-1)).trim() : "";
+function lastParagraph(item) {
+  return item.children.filter((child) => child.type === "paragraph").at(-1);
 }
 
 function listProblems(tree) {
   const problems = [];
   visit(tree, "list", (list) => {
-    const items = list.children.map((item) => ({ item, text: lastText(item) }));
+    const items = list.children.map((item) => {
+      const paragraph = lastParagraph(item);
+      return {
+        item,
+        paragraph,
+        text: paragraph ? toString(paragraph).trim() : "",
+      };
+    });
     if (items.length < 2) return;
     if (items.some(({ text }) => text.split(/\s+/).length < SENTENCE_WORDS)) {
       return;
@@ -67,11 +79,11 @@ function listProblems(tree) {
     if (ended.length === items.length || ended.length * 2 <= items.length) {
       return;
     }
-    for (const { item, text } of items) {
+    for (const { item, paragraph, text } of items) {
       if (ended.some((done) => done.item === item)) continue;
       if (/[:;,]$/.test(text)) continue;
       problems.push({
-        line: item.position.end.line,
+        line: (paragraph ?? item).position.end.line,
         message: `List item has no full stop, but ${ended.length} of the ${items.length} items in its list do`,
       });
     }
@@ -92,7 +104,7 @@ export async function proseProblems(text, path = "file.md") {
     .filter(
       (message) =>
         message.source !== "retext-repeated-words" ||
-        !INTENTIONAL_REPEATS.has(message.actual?.split(/\s+/)[0]),
+        !INTENTIONAL_REPEATS.has(message.actual?.split(/\s+/)[0].toLowerCase()),
     )
     .map((message) => ({
       line: message.line,

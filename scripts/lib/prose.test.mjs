@@ -22,7 +22,7 @@ describe("proseProblems", () => {
     expect(await messages(text)).toEqual([
       "1 Unexpected repeated `the`, remove one occurrence",
       "3 Unexpected article `a` before `automated`, expected `an`",
-      `5 Use "it's" (it is) instead of "its" in "its just"`,
+      `5 Use "it's" (it is) instead of "its" in "its just that"`,
       "8 List item has no full stop, but 2 of the 3 items in its list do",
     ]);
   });
@@ -45,6 +45,58 @@ describe("proseProblems", () => {
       "2. **isolated & safe** – the agent works on a branch of its own",
     ].join("\n");
     expect(await messages(text)).toEqual([]);
+  });
+
+  it("points at the line of the slip in a wrapped paragraph or nested list", async () => {
+    const text = [
+      "A paragraph that starts here",
+      "and wraps, so its just that",
+      "",
+      "- The first item in this list ends with a full stop.",
+      "- The second item in this list is missing its full stop",
+      "  - a nested item",
+      "- The third item in this list ends with a full stop.",
+    ].join("\n");
+    expect(await messages(text)).toEqual([
+      `2 Use "it's" (it is) instead of "its" in "its just that"`,
+      "5 List item has no full stop, but 2 of the 3 items in its list do",
+    ]);
+  });
+
+  it("points at a list item that wraps or has several paragraphs", async () => {
+    const text = [
+      "- The first item in this list ends with a full stop.",
+      "- The second item in this list wraps",
+      "  onto a second line without a full stop",
+      "- The third item has a paragraph that ends with a full stop.",
+      "",
+      "  And a second paragraph that doesn't end with one",
+      "- The fourth item in this list ends with a full stop.",
+      "- The fifth item in this list ends with a full stop.",
+    ].join("\n");
+    expect(await messages(text)).toEqual([
+      "3 List item has no full stop, but 3 of the 5 items in its list do",
+      "6 List item has no full stop, but 3 of the 5 items in its list do",
+    ]);
+  });
+
+  it("passes words that can follow a possessive its", async () => {
+    const text =
+      "The team kept its going rate, its not-for-profit arm and its just verdict.";
+    expect(await messages(text)).toEqual([]);
+  });
+
+  it("finds its for it's across a line break", async () => {
+    const text = ["We kept metrics for years, its", "just that AI helps."].join(
+      "\n",
+    );
+    expect(await messages(text)).toEqual([
+      `1 Use "it's" (it is) instead of "its" in "its just that"`,
+    ]);
+  });
+
+  it("lets an intentional repeat through at the start of a sentence", async () => {
+    expect(await messages("Tomato tomato, it's all the same.")).toEqual([]);
   });
 
   it("skips frontmatter and keeps line numbers", async () => {
