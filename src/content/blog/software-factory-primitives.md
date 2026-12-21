@@ -122,6 +122,8 @@ My bet is that the four below are the most pivotal and consequential components 
 If you can only focus on a few of the primitives, **focus on these**:
 
 ### 1. **Decisions and judgement routing from humans.** 
+One of the assumed properties of Software Factories earlier in the year was that they were totally automated and unattended. They shouldn't be, of course. Decisions that need you or the best subject matter expert need to be routed efficiently to keep the loop moving and optimize the impact made using your time.
+
 How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
 
 ### 2. **Code health monitoring and auto-fixing.** 
