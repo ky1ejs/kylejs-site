@@ -31,7 +31,7 @@ At the beginning of the year, most experiments with software factories (~autonom
 
 As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them effectively, along with the quality tooling and methodology, has also advanced significantly.
 
-As per [Steve Yegge's eight levels of AI adoption](https://newsletter.pragmaticengineer.com/p/steve-yegge-on-ai-agents-and-the), as we headed into autumn, I found myself getting more and more fed up with merging PRs that agents were making since most of the time there was little for me to do other than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button.
+As per Yegge's stages of AI fluency, as we headed into autumn, I found myself getting more and more fed up with merging PRs that agents were making since most of the time there was little for me to do than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button.
 
 This, and all the other buzz that's going on right now about factories and super high agentic development velocity, made me confident that I could try running a loop and get great results.
 
