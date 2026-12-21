@@ -47,6 +47,26 @@ describe("proseProblems", () => {
     expect(await messages(text)).toEqual([]);
   });
 
+  it("points at the line of the slip in a wrapped paragraph or nested list", async () => {
+    const text = [
+      "A paragraph that starts here",
+      "and wraps, so its just that",
+      "",
+      "- The first item in this list ends with a full stop.",
+      "- The second item in this list is missing its full stop",
+      "  - a nested item",
+      "- The third item in this list ends with a full stop.",
+    ].join("\n");
+    expect(await messages(text)).toEqual([
+      `2 Use "it's" (it is) instead of "its" in "its just"`,
+      "5 List item has no full stop, but 2 of the 3 items in its list do",
+    ]);
+  });
+
+  it("lets an intentional repeat through at the start of a sentence", async () => {
+    expect(await messages("Tomato tomato, it's all the same.")).toEqual([]);
+  });
+
   it("skips frontmatter and keeps line numbers", async () => {
     const text = ["---", "title: the the", "---", "", "The the end."].join(
       "\n",

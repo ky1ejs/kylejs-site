@@ -204,7 +204,7 @@ Without this, the chain reaction of agents at each stage could lead to wastage a
   </g>
   <g fill="currentColor">
     <rect x="20" y="276" width="12" height="12" rx="2" fill-opacity="0.12"/>
-    <text x="40" y="286" font-size="12" fill-opacity="0.6">Foundations: long lived, outside any one goal</text>
+    <text x="40" y="286" font-size="12" fill-opacity="0.6">Foundations: long-lived, outside any one goal</text>
   </g>
 </svg>
 

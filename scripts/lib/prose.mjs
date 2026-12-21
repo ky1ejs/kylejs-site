@@ -15,7 +15,7 @@ import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 
 // Words that can't follow the possessive "its", so "its" there means "it's".
-const ITS_BEFORE = ["a", "an", "the", "just", "not", "been", "going", "got"];
+const ITS_BEFORE = ["a", "an", "the", "just", "been", "got"];
 const itsPattern = new RegExp(`\\bits (${ITS_BEFORE.join("|")})\\b`, "gi");
 
 // Repeats that are written that way on purpose, keyed by the repeated word.
@@ -40,7 +40,9 @@ function itsProblems(tree) {
   visit(tree, "text", (node) => {
     for (const match of node.value.matchAll(itsPattern)) {
       problems.push({
-        line: node.position.start.line,
+        line:
+          node.position.start.line +
+          (node.value.slice(0, match.index).match(/\n/g)?.length ?? 0),
         message: `Use "it's" (it is) instead of "its" in "${match[0]}"`,
       });
     }
@@ -48,15 +50,21 @@ function itsProblems(tree) {
   return problems;
 }
 
-function lastText(item) {
-  const blocks = item.children.filter((child) => child.type === "paragraph");
-  return blocks.length ? toString(blocks.at(-1)).trim() : "";
+function lastParagraph(item) {
+  return item.children.filter((child) => child.type === "paragraph").at(-1);
 }
 
 function listProblems(tree) {
   const problems = [];
   visit(tree, "list", (list) => {
-    const items = list.children.map((item) => ({ item, text: lastText(item) }));
+    const items = list.children.map((item) => {
+      const paragraph = lastParagraph(item);
+      return {
+        item,
+        paragraph,
+        text: paragraph ? toString(paragraph).trim() : "",
+      };
+    });
     if (items.length < 2) return;
     if (items.some(({ text }) => text.split(/\s+/).length < SENTENCE_WORDS)) {
       return;
@@ -67,11 +75,11 @@ function listProblems(tree) {
     if (ended.length === items.length || ended.length * 2 <= items.length) {
       return;
     }
-    for (const { item, text } of items) {
+    for (const { item, paragraph, text } of items) {
       if (ended.some((done) => done.item === item)) continue;
       if (/[:;,]$/.test(text)) continue;
       problems.push({
-        line: item.position.end.line,
+        line: (paragraph ?? item).position.end.line,
         message: `List item has no full stop, but ${ended.length} of the ${items.length} items in its list do`,
       });
     }
@@ -92,7 +100,7 @@ export async function proseProblems(text, path = "file.md") {
     .filter(
       (message) =>
         message.source !== "retext-repeated-words" ||
-        !INTENTIONAL_REPEATS.has(message.actual?.split(/\s+/)[0]),
+        !INTENTIONAL_REPEATS.has(message.actual?.split(/\s+/)[0].toLowerCase()),
     )
     .map((message) => ({
       line: message.line,
