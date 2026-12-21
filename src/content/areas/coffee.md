@@ -4,7 +4,7 @@ mark: coffee
 order: 4
 display: band
 meta: "Linea Micra"
-why: "It started because I lived with a Neapolitan in London. It has since cost me a great deal of money and produced four repositories."
+why: "It started because I lived with a Neapolitan in London. I love everything from diner coffee to speciality espresso."
 chain:
   - label: "bought a Micra"
   - label: "lm-mods.fyi"

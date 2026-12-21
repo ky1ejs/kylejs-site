@@ -3,5 +3,5 @@ title: "Coding"
 mark: coding
 order: 1
 display: band
-why: "The day job, and then most of the evenings too. Lately: agents, and what they do to the way a team works."
+why: "I love building things with code. I'm so excited that the AI era is making it possible to use my free time to explore all the ideas I've wanted to for years."
 ---

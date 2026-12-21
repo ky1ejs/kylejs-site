@@ -1,6 +1,6 @@
 ---
-title: "Home lab"
-description: "Infrastructure and automation for the home lab, written in Go."
+title: "Homelab"
+description: "Infrastructure and automation for my homelab."
 group: workshop
 areas: [coding]
 repo: ky1ejs/homelab

@@ -4,7 +4,7 @@ mark: keyboards
 order: 3
 display: band
 meta: "Split · ergo"
-why: "A Dactyl and its siblings, remapped more often than is reasonable."
+why: "The instrument through which we conduct our ideas has a profound impact on our creativity and ability to express ourselves. Playing with different keycaps, switches and keymaps has been a deeply rewarding exploration."
 media:
   layout: side
   images:

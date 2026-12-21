@@ -1,6 +1,6 @@
 ---
 title: Software Factory Primitives
-description: A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents), ships software out, with humans setting the goals and sometimes signing off at a few gates.
+description: The primitives you need to focus on to make a software loop possible
 date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
@@ -14,7 +14,7 @@ shareArt:
 ---
 
 > [!NOTE] Read with its companion post
-> This post breaks a software factory into the primitives my agent loop is built from. For what eleven runs built, ten of them with this loop, and what they cost, see [](/posts/agent-loop-runs).
+> I've split what I've learned from running autonomous software factories into two parts: the key primitives that make a factory effective (this post) and a detailed report of my journey from zero to full blown factory definition with those primitives: [](/posts/agent-loop-runs).
 
 **My software factory so far**, from eleven runs on four projects:
 
@@ -23,29 +23,44 @@ shareArt:
 - **60** decisions put to me, and everything else left to the agents
 - **About $26** a pull request at API list prices
 
+## Introduction
+
+2026 is ending how it started: everyone is obsessed with spec-driven development and autonomous loops.
+
+At the beginning of the year, most experiments with software factories (~autonomous loops) produced more hype than results, with the codebase often devolving into a slopping, unreasonable and buggy mess that couldn't be maintained.
+
+As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them effectively, along with the quality tooling and methodology, has also advanced significantly.
+
+As per Yegge's stages of AI fluency, as we headed into autumn, I found myself getting more and more fed up with merging PRs that agents were making since most of the time there was little for me to do than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button.
+
+This, and all the other buzz that's going on right now about factories and super high agentic development velocity, made me confident that I could try running a loop and get great results.
+
+## What I want you to walk away with
+1. Confidence to try out automated software factories in your own projects.
+2. An understanding of what areas of your loop you should invest most in
+
 ## What is a software factory?
 
-Early in 2026, software factories got plenty of attention and produced mostly slop. By the end of the year, better models and better tooling around them have turned them into something you can actually run, so it's worth being precise about what one is.
+A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans only focusing on setting the goals and sometimes signing off at a few gates. Agents plan and split the work, build in parallel, and a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
-A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans setting the goals and sometimes signing off at a few gates. Agents plan and split the work, others build it in parallel, a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
+The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a [software factory](https://en.wikipedia.org/wiki/Software_factory) as an environment with "measures and controls for productivity and quality". Looping this environment without human invocation is a recent addition to the Software Factory term in the AI era. 
 
-Mine keeps the lights on. A "dark factory", named after [factories run entirely by robots with the lights off](https://en.wikipedia.org/wiki/Lights_out_(manufacturing)), runs with no human input at all. [Dex Horthy](https://www.heavybit.com/library/podcasts/high-leverage/ep-12-the-limits-of-lights-out-coding-with-dexter-horthy) told Gergely Orosz that his worked for a few months, until the code got too complex to understand or fix. I'd rather run dark loops inside a [lit factory](https://addyosmani.com/blog/software-factories/). A review finding goes straight back to the author agent without waiting on me, and a red main becomes a fix task the loop picks up itself. I set the goals, answer the decisions only I can make, and step in when the loop is stuck.
+As mentioned in Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), keeping track of the work and its quality is crucial to maintaining a healthy software factory. This is what our job as software engineers is becoming: ensure the quality bars and loop definition are such that the product can solve the targetted problem as rapidly as possible with indefinite consistent quality.
 
-Is that a factory, or just better developer tooling? Gergely asks exactly this in The Pragmatic Engineer's [What's a "software factory" anyway?](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory). The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a software factory as an environment with "measures and controls for productivity and quality", where financial records are kept for costing and scheduling so that management can estimate from previous data. That record-keeping is what makes it a factory rather than a pile of tools. My loop records each run's cost, review rounds, idle time and where it got in its own way, and that shows me what to fix next (see [Telemetry and retros](#9-telemetry-and-retros)).
+Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty telemetry and metrics for years, its just that AI supercharges and amplifies the benefits of it. 
 
-My bet is that the four below are the most pivotal and consequential components of a software factory:
+## Further watching/reading on Software Factories
 
-1. **Decisions and judgement routing from humans.** How can their attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
-2. **Code health monitoring and auto-fixing.** ([Watching main and rollback](#7-watching-main-and-rollback))
-3. **Gold standard automated review and PR merging.** ([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
-4. **Insights and feedback gathered into the front of the loop**, for agents and humans to groom into new loop starts. ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros))
+A recent splash in the software factory discussion has been Lauren Tan's [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) talk. The three main takeaways I had are:
+1. AI is an amplifier – it will repeat the patterns and issues present in your codebase and processes.
+2. Ensuring quality is all about pushing rules into deterministic processes and automated checks and avoiding them being in probabilistic reasoning (e.g. code comments, AGENTS.md)
+3. Your job as an engineer is to work on the quality systems and loop definition to durably scale the loop to produce reliable software that delivers the intended value consistently.
 
-For a company at scale, I think two more are important:
+More reading:
+- [What's a "software factory" anyway? by Gergely Orosz](https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory)
+- [Software Factories by Addy Osmani](https://addyosmani.com/blog/software-factories/)
 
-5. **Great spec and strategy governance and retrieval.** Without this, the scale of changes will get out of congruency, which was the dark factory pitfall. ([Specs and strategy](#specs-and-strategy))
-6. **A few orchestrating agents who bring continuity to the end-to-end flow.** Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
-
-## My experiments with software factory / loops
+## How I landed on and tested these primitives
 
 I've been experimenting with an autonomous software factory by defining [an `agent-loop` plugin](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop). After having run the loop on 4 different projects (two iOS apps, [Cut](https://cut.watch) and [Pillar](https://github.com/ky1ejs/pillar); one macOS app, [PR Bar](https://github.com/ky1ejs/pr-bar); and a handful of services running in my [homelab](https://github.com/ky1ejs/homelab)) and making tens of iterations on the workflow and tooling, I feel I've gained a good sense of the key primitives and capabilities that are required to make the loop produce quality output in a cost effective way.
 
@@ -98,6 +113,34 @@ You can read a deep dive of my runs so far with my loop in this post: [](/posts/
     <circle r="6" fill="var(--ks-accent)" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" end="lp-svg.click" path="M610 126 H648 V212 H30 V126 H62" keyPoints="0;0;1;1" keyTimes="0;0.75;0.98;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" end="lp-svg.click" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.97;1"/></circle>
   </g>
 </svg>
+
+## The primitives you should focus on the most
+Maybe of the 13 primitives I'm going to describe below are mostly solved problems by now. It's that you have them. 
+
+My bet is that the four below are the most pivotal and consequential components of a software factory and they're the ones that aren't solved problems for the majority of us (some companies have some fantastic internal solutions):
+
+If you can only focus on a few of the primitives, **focus on these**:
+
+### 1. **Decisions and judgement routing from humans.** 
+How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
+
+### 2. **Code health monitoring and auto-fixing.** 
+Existing code is one of the biggest influences on the quality that the next agent produces. Ensuring code health is rock solid as PRs merge at machine speed is vital if you want to prevent the factory from collapsing on itself. See ([Watching main and rollback](#7-watching-main-and-rollback)).
+
+### 3. **Gold standard automated review and PR merging.** 
+([Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback))
+
+### 4. **Insights and feedback gathered into the front of the loop** 
+Similarly to 2. with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
+
+## Additional key primitives for scaled companies
+When you have a huge codebases and a large number of product influencers driving direction, you'll probably want to prioritize these too
+
+### 5. **Great spec and strategy governance and retrieval.** 
+Without this, the scale of changes will get out of congruency, which was the dark factory pitfall. ([Specs and strategy](#specs-and-strategy))
+
+### 6. **A few orchestrating agents who bring continuity to the end-to-end flow.** 
+Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
 
 ## The primitives at a glance
 

@@ -3,5 +3,5 @@ title: "Fishing"
 mark: fishing
 order: 7
 display: compact
-why: "Fly, upstate and out west. The one hobby that hasn't turned into a repo. Yet."
+why: "I mostly fly fish, but spin is fun too. It teaches me patience and is devoid of technology, which is crucial for me that AI is keeping me locked into screens more than ever."
 ---
