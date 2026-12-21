@@ -4,5 +4,5 @@ mark: training
 railLabel: "Training"
 order: 9
 display: compact
-why: "Ten kilos down over six months, and a lot learned doing it."
+why: "Similarly to fishing, strength training and fitness gives me a foundation of discipline, consistency and physical health to run my ambitions effectively on."
 ---

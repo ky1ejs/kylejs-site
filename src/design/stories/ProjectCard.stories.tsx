@@ -7,7 +7,7 @@ const meta = {
   args: {
     title: "Cut",
     description:
-      "An app for viewing the latest movies, remembering the ones you love and the ones you want to see.",
+      "A social app for remembering and sharing the movies and shows you want to see and the ones you've loved.",
     status: "active",
     repo: "ky1ejs/cut-ios",
     url: "https://cut.watch",
