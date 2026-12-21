@@ -34,8 +34,8 @@ function svgProblems(source: string): string[] {
 
 // Animation in a post's diagram sits in an aria-hidden .ks-motion group, which
 // prose.css hides for reduced motion, so the still diagram underneath must
-// carry the meaning. Each animated mark starts hidden, plays a set number of
-// times, stops on a tap and is never frozen, so the diagram ends still.
+// carry the meaning. Each animated mark starts hidden and loops until a tap on
+// its diagram stops it, and is never frozen, so a stopped diagram ends still.
 function motionProblems(source: string): string[] {
   const problems: string[] = [];
   for (const [svg] of source.matchAll(/<svg[\s\S]*?<\/svg>/g)) {
@@ -65,7 +65,7 @@ function motionProblems(source: string): string[] {
         if (!/\sopacity="0"/.test(tag)) problems.push(`${name}: ${tag} doesn't start at opacity="0"`);
       }
       for (const [tag] of group.matchAll(/<animate(?:Motion)?\b[^>]*>/g)) {
-        if (tag.includes("indefinite")) problems.push(`${name}: ${tag} repeats forever`);
+        if (!tag.includes('repeatCount="indefinite"')) problems.push(`${name}: ${tag} doesn't loop`);
         if (tag.includes('fill="freeze"')) problems.push(`${name}: ${tag} freezes`);
         if (!id || !tag.includes(`end="${id}.click"`)) problems.push(`${name}: ${tag} doesn't stop on a tap`);
       }
@@ -90,7 +90,7 @@ describe("inline SVG in posts", () => {
     ]);
   });
 
-  it.each(posts)("%s keeps diagram motion optional and finite", (file) => {
+  it.each(posts)("%s keeps diagram motion optional and stoppable", (file) => {
     expect(motionProblems(readFileSync(`${dir}/${file}`, "utf8"))).toEqual([]);
   });
 
@@ -104,14 +104,18 @@ describe("inline SVG in posts", () => {
     ).toEqual([
       "d: ks-motion group isn't aria-hidden",
       'd: <circle r="6"> doesn\'t start at opacity="0"',
-      'd: <animate repeatCount="indefinite" fill="freeze"/> repeats forever',
       'd: <animate repeatCount="indefinite" fill="freeze"/> freezes',
       'd: <animate repeatCount="indefinite" fill="freeze"/> doesn\'t stop on a tap',
     ]);
     expect(
       motionProblems(
-        svg('<g class="ks-motion" aria-hidden="true"><g><circle r="6" opacity="0"><animate repeatCount="2" end="d.click"/></circle></g></g>'),
+        svg('<g class="ks-motion" aria-hidden="true"><g><circle r="6" opacity="0"><animate repeatCount="indefinite" end="d.click"/></circle></g></g>'),
       ),
     ).toEqual([]);
+    expect(
+      motionProblems(
+        svg('<g class="ks-motion" aria-hidden="true"><circle r="6" opacity="0"><animate repeatCount="2" end="d.click"/></circle></g>'),
+      ),
+    ).toEqual(['d: <animate repeatCount="2" end="d.click"/> doesn\'t loop']);
   });
 });

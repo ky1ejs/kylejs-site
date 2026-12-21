@@ -52,7 +52,7 @@ describe("postTitles", () => {
   it("has a title for every post", () => {
     const titles = postTitles();
     expect(titles.get("agent-loop-runs")).toBe(
-      "Ten software factory runs: 154 PRs for $3,930",
+      "Eleven software factory runs: 178 PRs for $4,655",
     );
     expect(titles.get("software-factory-primitives")).toBe(
       "Software Factory Primitives",
