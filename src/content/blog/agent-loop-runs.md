@@ -21,17 +21,17 @@ At the beginning of 2026, software factories were grabbing tons of attention but
 Over about four weeks, I let agents build software for me from start to finish. The first time was two chat messages and a 39-hour session on [Cut, my app for rating films and TV](https://cut.watch). Then I wrote an agent loop ([kstack agent-loop](https://github.com/ky1ejs/kstack/tree/main/plugins/agent-loop)). One agent turns a goal into tasks, author agents write the code, and a [cold reviewer](https://github.com/ky1ejs/kstack/tree/main/plugins/cold-review) that never sees the author's reasoning tries to break each pull request. A script merges only what passes review and CI. I ran the loop ten more times, on a Mac app, an iOS mail client and my home server's CI. This post covers what those eleven runs built, how effective it is, what it costs and what I learned.
 
 ## **By the numbers**, across all eleven runs
-- **4 weeks**, **11 runs**, loops ran for a total of **192 hours (8 days)**
-- **178** pull requests merged across four repos, about one every 65 minutes
-- **45 minutes**: the median from a pull request opening to it merging in runs 0 to 9, and **113 minutes** in run 10. The fastest took 4 minutes and the slowest 41 hours
-- **47** pull requests merged in one 24-hour stretch on December 13 and 14, most of it with three loops on Pillar at once, and **8** in a single hour at peak
-- **About 153,000** lines added: **72,000** of app code and **68,000** of tests, about 800 lines per hour of loop time
-- **9.4 hours** from an empty repo to a signed, notarized Mac app that updates itself
-- **About 195** tasks done, from App Store fixes to a whole iOS mail app's foundation
-- **More than 930** subagents started, and **241** cold reviews in runs 1 to 8 alone
-- **3.4 billion** tokens read from the prompt cache in runs 1 to 8
-- **60** questions put to me as decisions
-- **About $4,655 spent in total**: $26 a pull request, or about 3 cents a line
+- **4 weeks**, **11 runs**, loops ran for a total of **192 hours (8 days)**.
+- **178** pull requests merged across four repos, about one every 65 minutes.
+- **45 minutes**: the median from a pull request opening to it merging in runs 0 to 9, and **113 minutes** in run 10. The fastest took 4 minutes and the slowest 41 hours.
+- **47** pull requests merged in one 24-hour stretch on December 13 and 14, most of it with three loops on Pillar at once, and **8** in a single hour at peak.
+- **About 153,000** lines added: **72,000** of app code and **68,000** of tests, about 800 lines per hour of loop time.
+- **9.4 hours** from an empty repo to a signed, notarized Mac app that updates itself.
+- **About 195** tasks done, from App Store fixes to a whole iOS mail app's foundation.
+- **More than 930** subagents started, and **241** cold reviews in runs 1 to 8 alone.
+- **3.4 billion** tokens read from the prompt cache in runs 1 to 8.
+- **60** questions put to me as decisions.
+- **About $4,655 spent in total**: $26 a pull request, or about 3 cents a line.
 
 In [PR Bar](https://github.com/ky1ejs/pr-bar) and [Pillar](https://github.com/ky1ejs/pillar), the loop wrote more test code than app code. Line counts leave out generated code and lockfiles, and only count the pull requests each run merged. Loop time adds up each run's length between November 22 and December 20, so the hours when runs 6, 7 and 8 overlapped count three times.
 

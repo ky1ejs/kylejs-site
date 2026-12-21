@@ -50,7 +50,7 @@ describe("proseProblems", () => {
   it("points at the line of the slip in a wrapped paragraph or nested list", async () => {
     const text = [
       "A paragraph that starts here",
-      "and wraps, so its just that",
+      "and wraps, so its just that AI helps.",
       "",
       "- The first item in this list ends with a full stop.",
       "- The second item in this list is missing its full stop",
@@ -97,6 +97,48 @@ describe("proseProblems", () => {
 
   it("lets an intentional repeat through at the start of a sentence", async () => {
     expect(await messages("Tomato tomato, it's all the same.")).toEqual([]);
+  });
+
+  it("finds a paragraph with no full stop at the end", async () => {
+    const text = [
+      "This decision depends on the blast radius of the spec",
+      "and a few other criteria that I've specified in the skill",
+      "",
+      "[Capped cold review](#a), and the merge gate in [Watching main](#b)",
+    ].join("\n");
+    expect(await messages(text)).toEqual([
+      "2 Paragraph has no full stop at the end",
+      "4 Paragraph has no full stop at the end",
+    ]);
+  });
+
+  it("passes paragraphs that aren't sentences", async () => {
+    const text = [
+      "## A heading with no full stop at all here",
+      "",
+      "**_TL;DR_: a bold line that stands on its own as a summary**",
+      "",
+      "*[See here in kstack, with a long link text](https://example.com)*",
+      "",
+      "Calories: 2450 (my maintenance)",
+      "",
+      "![First screenshot of the app](a.png) ![Second screenshot of the app](b.png)",
+      "",
+      "Pro plans can now use it without having to buy credits! 🎉",
+      "",
+      "A question with a link after it? ([Decisions](#decisions)).",
+      "",
+      "Lead-in to a list of items that follows below:",
+      "",
+      "| Column one heading | Column two heading |",
+      "| --- | --- |",
+      "| a cell with no full stop in it | another cell with no full stop |",
+      "",
+      "```",
+      "a code block with no full stop in it at all",
+      "```",
+    ].join("\n");
+    expect(await messages(text)).toEqual([]);
   });
 
   it("skips frontmatter and keeps line numbers", async () => {
