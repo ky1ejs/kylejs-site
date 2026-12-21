@@ -29,11 +29,11 @@ shareArt:
 
 At the beginning of the year, most experiments with software factories (~autonomous loops) produced more hype than results, with the codebase often devolving into a slopping, unreasonable and buggy mess that couldn't be maintained.
 
-As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them effectively, along with the quality tooling and methodology, has also advanced significantly.
+As we round out 2026, models have dramatically improved since the start of the year and our understanding of how to use them and the the quality of the tooling and infrastructure we've built to support them have advanced significantly.
 
-As per Yegge's stages of AI fluency, as we headed into autumn, I found myself getting more and more fed up with merging PRs that agents were making since most of the time there was little for me to do than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button.
+Earlier this year, as summer came to a close, I found myself getting more and more fed up with merging the PRs that my 4-10 parallel agents were making since most of the time there was little for me to do than ask my agent to respond to a review that had come in from a reviewing agent or press the merge button. This is all thanks to the advances in model output and in AI PR review sophistication. 
 
-This, and all the other buzz that's going on right now about factories and super high agentic development velocity, made me confident that I could try running a loop and get great results.
+In other words, I was ready to cross over from level 7 to level 8 of Steve Yegge's stages of AI-assisted coding (shared [here](https://addyosmani.com/blog/code-agent-orchestra/) by Addy Osmani), from managing 10+ agents by hand to having a automated orchestration system (~agent loop).
 
 ## What I want you to walk away with
 1. Confidence to try out automated software factories in your own projects.
