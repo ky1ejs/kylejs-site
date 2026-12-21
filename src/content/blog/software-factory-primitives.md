@@ -124,7 +124,7 @@ My bet is that the four below are the most pivotal and consequential components 
 If you can only focus on a few of the primitives, **focus on these**:
 
 ### 1. **Decisions and judgement routing from humans.** 
-Early this year, the common assumption was that software factories would run fully automated and unattended. They shouldn't. When a decision needs you, or whoever knows the subject best, the factory should get it to that person quickly. That keeps the loop moving and spends your time where it has the most impact.
+Early this year, software factories tended to be implemented as fully automated and unattended. This may not have been a as much of a deliberate choice as it was just out of fun and exploration, but clearly no loop should be defined to _always_ work this way. When a decision needs you, or whoever knows the subject best, the factory should get it to that person quickly. The surface upon which this happens becomes a command center for humans to deliver there judgement and taste across various loops and creates a system of record for decisions as their raised and made.
 
 How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center)).
 
