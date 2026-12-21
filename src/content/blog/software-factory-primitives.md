@@ -1,6 +1,6 @@
 ---
 title: Software Factory Primitives
-description: The primitives you need to focus on to make a software loop possible
+description: The primitives you need to focus on to make an autonomous agentic development loop possible
 date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
