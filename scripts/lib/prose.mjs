@@ -1,6 +1,6 @@
 // Grammar slips in site content that the spelling check can't see, because
 // every word is spelled right: a doubled word ("the the"), "a" or "an" before
-// the wrong sound ("a automated"), "its" where "it's" is meant ("its just"),
+// the wrong sound ("a automated"), "its" where "it's" is meant ("its just that"),
 // and a list where some items end with a full stop and others don't.
 // Each check is narrow on purpose, so it fails CI only on a real mistake.
 import { toString } from "mdast-util-to-string";
