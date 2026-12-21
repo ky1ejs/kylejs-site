@@ -41,13 +41,13 @@ In other words, I was ready to cross over from level 7 to level 8 of Steve Yegge
 
 ## What is a software factory?
 
-A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans only focusing on setting the goals and sometimes signing off at a few gates. Agents plan and split the work, build in parallel, and a separate agent reviews each change, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
+A software factory is a system of AI agents that takes raw work in (bugs, feature ideas, incidents) and ships software out, with humans only focusing on setting the goals and sometimes signing off at a few gates or providing direction when unknowns are unearthed through iteration. Agents plan and split the work, build in parallel, and a separate agent reviews each change, ship the PRs themselves, and what happens in production feeds the next plan. Generating code is the easy part. Making sure it's correct is what most of the primitives below are for.
 
 The term goes back to 1968, when [Bob Bemer](https://en.wikipedia.org/wiki/Bob_Bemer) described a [software factory](https://en.wikipedia.org/wiki/Software_factory) as an environment with "measures and controls for productivity and quality". Looping this environment without human invocation is a recent addition to the Software Factory term in the AI era. 
 
 As mentioned in Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), keeping track of the work and its quality is crucial to maintaining a healthy software factory. This is what our job as software engineers is becoming: ensure the quality bars and loop definition are such that the product can solve the targetted problem as rapidly as possible with indefinite consistent quality.
 
-Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty telemetry and metrics for years, its just that AI supercharges and amplifies the benefits of it. 
+Bob's highlights that record-keeping is essential for a software factory. As with many things that the AI era has emphasized, this will not be new to you; we've been keeping plenty telemetry and metrics for years, its just that AI supercharges and amplifies the benefits of them. 
 
 ## Further watching/reading on Software Factories
 
