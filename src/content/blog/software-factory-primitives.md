@@ -137,7 +137,7 @@ Similarly to 2. with AI being an amplifier and therefore existing code quality b
 When you have a huge codebases and a large number of product influencers driving direction, you'll probably want to prioritize these too
 
 ### 5. **Great spec and strategy governance and retrieval.** 
-Without this, the scale of changes will get out of congruency with a holistic product direction and sense of taste (enshitification at machine speed). ([Specs and strategy](#specs-and-strategy))
+Without this, the scale of changes will get out of congruency with a holistic product direction and sense of taste (enshittification at machine speed). ([Specs and strategy](#specs-and-strategy))
 
 ### 6. **A few orchestrating agents who bring continuity to the end-to-end flow.** 
 Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
