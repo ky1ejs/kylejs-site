@@ -1,6 +1,6 @@
 ---
 title: Software Factory Primitives
-description: The primitives you need to focus on to make an autonomous agentic development loop possible
+description: The primitives you need to focus on to make an autonomous agentic development loop possible.
 date: 2026-12-19T12:00:00Z
 areas: [coding]
 shareArt:
@@ -18,10 +18,10 @@ shareArt:
 
 **My software factory so far**, from eleven runs on four projects:
 
-- **178** pull requests merged, and none reverted
-- **192 hours** of loop time, with up to three loops at once
-- **60** decisions put to me, and everything else left to the agents
-- **About $26** a pull request at API list prices
+- **178** pull requests merged, and none reverted.
+- **192 hours** of loop time, with up to three loops at once.
+- **60** decisions put to me, and everything else left to the agents.
+- **About $26** a pull request at API list prices.
 
 ## Introduction
 
@@ -124,15 +124,15 @@ My bet is that the four below are the most pivotal and consequential components 
 If you can only focus on a few of the primitives, **focus on these**:
 
 ### 1. **Decisions and judgement routing from humans.** 
-One of the assumed properties of Software Factories earlier in the year was that they were totally automated and unattended. They shouldn't be, of course. Decisions that need you or the best subject matter expert need to be routed efficiently to keep the loop moving and optimize the impact made using your time.
+Early this year, software factories tended to be implemented as fully automated and unattended. This may not have been as much of a deliberate choice as it was just out of fun and exploration, but clearly no loop should be defined to _always_ work this way. When a decision needs you, or whoever knows the subject best, the factory should get it to that person quickly. The surface upon which this happens becomes a command center for humans to deliver their judgement and taste across various loops and creates a system of record for decisions as they're raised and made.
 
-How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center))
+How can human attention be optimized to make the most valuable and unlocking decisions? ([Decisions](#decisions-your-command-center)).
 
 ### 2. **Code health monitoring and auto-fixing.** 
 Existing code is one of the biggest influences on the quality that the next agent produces. Ensuring code health is rock solid as PRs merge at machine speed is vital if you want to prevent the factory from collapsing on itself. See ([Watching main and rollback](#7-watching-main-and-rollback)).
 
 ### 3. **Gold-standard automated review and PR merging.** 
-[Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback)
+[Capped cold review](#5-capped-cold-review), and the merge gate in [Watching main and rollback](#7-watching-main-and-rollback).
 
 ### 4. **Insights and feedback gathered into the front of the loop.** 
 Similarly to code health, with AI being an amplifier and therefore existing code quality being highly influential, another input you should ensure clean signal with is the insights and data that drive future loop runs. See ([Signal intake](#8-signal-intake), [Telemetry and retros](#9-telemetry-and-retros)).
@@ -141,10 +141,10 @@ Similarly to code health, with AI being an amplifier and therefore existing code
 When you have a huge codebase and a large number of product influencers driving direction, you'll probably want to prioritize these too.
 
 ### 5. **Great spec and strategy governance and retrieval.** 
-Without this, the scale of changes will get out of congruency with a holistic product direction and sense of taste (enshittification at machine speed). ([Specs and strategy](#specs-and-strategy))
+Without this, the scale of changes will get out of congruency with a holistic product direction and sense of taste (enshittification at machine speed). ([Specs and strategy](#specs-and-strategy)).
 
 ### 6. **A few orchestrating agents who bring continuity to the end-to-end flow.** 
-Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership))
+Without this, the chain reaction of agents at each stage could lead to wastage and unintended spend that doesn't lead to a focused outcome. ([Orchestration, isolation and ownership](#4-orchestration-isolation-and-ownership)).
 
 ## All the primitives at a glance
 
