@@ -1,0 +1,41 @@
+/*
+ * Link colours by destination. Plain CSS on the --ks-* tokens, imported into
+ * the base layer by global.css and by Storybook's preview, so a component's
+ * own link styles still win and stories show the same colours as the site.
+ */
+
+/* --ks-link and --ks-link-hover carry the link's colour by destination, so
+   a component that styles its own links can still follow it */
+a {
+  --ks-link: var(--ks-accent-text);
+  --ks-link-hover: var(--ks-accent-hover);
+  color: var(--ks-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--ks-link-hover);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Links that leave the site take their own colour, so a reader can tell
+   before they tap. External means an absolute http(s) or protocol-relative
+   URL to another host; kylejs.dev redirects here, so it counts as this
+   site. In the base layer, so a component's own link colour still wins;
+   components read --ks-link and --ks-link-hover to follow it (see
+   docs/decisions/0002-external-link-colour.md) */
+a:is([href^="http://" i], [href^="https://" i], [href^="//" i]):not(
+    [href="https://kylejs.me" i],
+    [href^="https://kylejs.me/" i],
+    [href^="https://kylejs.me?" i],
+    [href^="https://kylejs.me#" i],
+    [href="https://kylejs.dev" i],
+    [href^="https://kylejs.dev/" i],
+    [href^="https://kylejs.dev?" i],
+    [href^="https://kylejs.dev#" i]
+  ) {
+  --ks-link: var(--ks-link-external);
+  --ks-link-hover: var(--ks-link-external-hover);
+}

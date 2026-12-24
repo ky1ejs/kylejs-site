@@ -1,8 +1,0 @@
-{
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "content/about/*.mdx",
-    "src/design/components/index.ts",
-    "src/design/tokens.ts"
-  ]
-}

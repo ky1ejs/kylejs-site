@@ -17,3 +17,27 @@ const props = Astro.props;
     <slot />
   </div>
 </Site>
+
+<script>
+  // Escape closes an open column tooltip (.ks-tip in prose.css), which CSS
+  // alone can't do. The tooltip stays shut until the pointer or focus leaves.
+  // One delegated listener on the document covers every post, also after a
+  // ClientRouter navigation.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const tip of document.querySelectorAll<HTMLElement>(".ks-tip")) {
+      if (!tip.matches(":hover, :focus-within") || "dismissed" in tip.dataset) continue;
+      tip.dataset.dismissed = "";
+      const reopen = () => {
+        if (tip.matches(":hover, :focus-within")) return;
+        delete tip.dataset.dismissed;
+        tip.removeEventListener("pointerleave", reopen);
+        tip.removeEventListener("focusout", onFocusOut);
+      };
+      // Focus moves after focusout fires, so check once it has
+      const onFocusOut = () => setTimeout(reopen);
+      tip.addEventListener("pointerleave", reopen);
+      tip.addEventListener("focusout", onFocusOut);
+    }
+  });
+</script>

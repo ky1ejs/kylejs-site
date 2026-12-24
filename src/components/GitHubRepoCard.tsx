@@ -12,7 +12,7 @@ export function GitHubRepoCard({ repo, description }: GitHubRepoCardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group border-rule bg-surface hover:border-accent-text my-6 flex items-center gap-4 rounded-xl border p-4 no-underline transition-colors"
+      className="group border-rule bg-surface hover:border-link-external my-6 flex items-center gap-4 rounded-xl border p-4 no-underline transition-colors"
     >
       <div className="bg-accent-soft flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
         <svg
@@ -27,7 +27,7 @@ export function GitHubRepoCard({ repo, description }: GitHubRepoCardProps) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-ink group-hover:text-accent-text truncate font-semibold">
+          <span className="text-ink group-hover:text-link-external truncate font-semibold">
             {repoName}
           </span>
           <svg

@@ -19,12 +19,14 @@ ignoreRegExpList:
   - /\[\^[\w-]+\]/g
 words:
   - Acaia
+  - Addy
   - Akers
   - anthrozoologist
   - awww
   - backcountry
   - badlogic
   - Bambu
+  - Bemer
   - booooo
   - brainer
   - Brownscombe
@@ -32,15 +34,20 @@ words:
   - caldigit
   - cals
   - Cieslak
+  - Consolas
   - Cuvillier
   - Dawid
+  - deadcode
   - Diggles
   - Edelkrone
+  - enshittification
   - evals
+  - Gergely
   - goated
   - Gridfinity
   - haha
   - Herzog
+  - homelabbing
   - keycaps
   - kstack
   - Lindgren
@@ -55,6 +62,8 @@ words:
   - Moza
   - nociceptors
   - normcore
+  - Orosz
+  - Osmani
   - portafilter
   - portafilters
   - Printables
@@ -80,6 +89,7 @@ words:
   - tinkerings
   - wesbos
   - worktrees
+  - Yegge
   # Site and tooling
   - anthropics
   - backref
@@ -94,6 +104,7 @@ words:
   - keymaps
   - kylejs
   - lexend
+  - lockfiles
   - macbook
   - mozjpeg
   - nvmrc

@@ -4,7 +4,7 @@ mark: printing
 railLabel: "Printing"
 order: 2
 display: band
-why: "A lockdown hobby that got a Bambu X1C involved. Gridfinity everything, Skadis mounts, and a 10\" rack for the network gear."
+why: "A hobby I started in the UK COVID lockdowns and have found permeating into all of my other hobbies: coffee, fishing, photography, keyboards, homelabbing..."
 media:
   layout: side
   images:

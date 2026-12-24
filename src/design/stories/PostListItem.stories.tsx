@@ -7,7 +7,7 @@ const meta = {
   args: {
     href: "#",
     title: "Why I fly fish",
-    description: "Why I keep making time for fly fishing, and how I've come to terms with the harm it does to fish.",
+    description: "Why I keep making time for fly fishing, and where I've landed on the ethics of it.",
     meta: "Oct 28, 2026 · ~7 min read",
   },
 } satisfies Meta<typeof PostListItem>;
@@ -24,7 +24,7 @@ export const List: Story = {
         <PostListItem
           href="#"
           title="Why I fly fish"
-          description="Why I keep making time for fly fishing, and how I've come to terms with the harm it does to fish."
+          description="Why I keep making time for fly fishing, and where I've landed on the ethics of it."
           meta="Oct 28, 2026 · ~7 min read"
         />
       </li>

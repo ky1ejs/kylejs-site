@@ -31,6 +31,10 @@ export interface ThemeColors {
   onAccent: string;
   /** Primary button hover */
   accentHover: string;
+  /** Links that leave the site */
+  linkExternal: string;
+  /** External link hover */
+  linkExternalHover: string;
 }
 
 export type StatusName = "note" | "tip" | "warning" | "caution";
@@ -54,6 +58,8 @@ export const themes: Record<ThemeName, ThemeColors> = {
     onSoft: "#4F0F8A",
     onAccent: "#FFFFFF",
     accentHover: "#4F0F8A",
+    linkExternal: "#0A6B8C",
+    linkExternalHover: "#064A5F",
   },
   dark: {
     paper: "#121318",
@@ -68,6 +74,8 @@ export const themes: Record<ThemeName, ThemeColors> = {
     onSoft: "#F3E8FC",
     onAccent: "#121318",
     accentHover: "#E6D1FA",
+    linkExternal: "#3D97E0",
+    linkExternalHover: "#8CC4F2",
   },
 };
 
@@ -105,10 +113,15 @@ export const textPairs: Array<[fg: keyof ThemeColors, bg: keyof ThemeColors]> = 
   // Text links (.ks-button-more) on hover
   ["accentHover", "paper"],
   ["accentHover", "surface"],
+  // Links that leave the site, and their hover
+  ["linkExternal", "paper"],
+  ["linkExternal", "surface"],
+  ["linkExternalHover", "paper"],
+  ["linkExternalHover", "surface"],
 ];
 
 /** Colours used as text inside callouts, on every status background. */
-export const calloutTextColors: Array<keyof ThemeColors> = ["ink", "accentText", "muted"];
+export const calloutTextColors: Array<keyof ThemeColors> = ["ink", "accentText", "linkExternal", "muted"];
 
 export const fonts = {
   display: '"Lexend Variable", system-ui, sans-serif',

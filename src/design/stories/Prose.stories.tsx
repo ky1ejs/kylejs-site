@@ -24,7 +24,8 @@ export const Prose: Story = {
         <p>
           Most of fly fishing happens before the cast. You stand still, watch where the current folds
           over a rock, and work out where a trout would sit. <strong>That patience transfers.</strong>{" "}
-          More in <a href="#">a linked page</a>.
+          More in <a href="#">a linked page</a> and on{" "}
+          <a href="https://en.wikipedia.org/wiki/Fly_fishing">another site</a>.
         </p>
         <h3>Seams and pockets</h3>
         <p>

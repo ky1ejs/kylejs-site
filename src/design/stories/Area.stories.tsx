@@ -10,7 +10,7 @@ const meta = {
     title: "Coffee",
     mark: "coffee",
     meta: "Linea Micra",
-    why: "It started because I lived with a Neapolitan in London. It has since cost me a great deal of money and produced four repositories.",
+    why: "It started because I lived with a Neapolitan in London. I love everything from diner coffee to speciality espresso.",
     chain: [
       { label: "bought a Micra" },
       { label: "lm-mods.fyi", accent: true },
@@ -44,7 +44,7 @@ export const BandWithPost: Story = {
       {
         kind: "Post",
         title: "Why I fly fish",
-        desc: "Why I keep making time for fly fishing, and how I've come to terms with the harm it does to fish.",
+        desc: "Why I keep making time for fly fishing, and where I've landed on the ethics of it.",
         href: "#",
         writing: true,
       },

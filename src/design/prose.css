@@ -88,13 +88,57 @@
     }
   }
 
+  /* A little more air between paragraphs than the site default (0.75rem) */
+  p + p {
+    padding-top: 1rem;
+  }
+
   p + :is(ol, ul) {
     margin-top: 0.5rem;
+  }
+
+  /* Inline SVG charts and diagrams sit apart from the text around them */
+  svg[role="img"] {
+    display: block;
+    margin: 2rem auto;
   }
 
   img {
     max-width: 100%;
     height: auto;
+  }
+
+  /* Screenshots in a <figure class="ks-screens">: several in one paragraph sit
+     side by side, so a pair of phone screens doesn't fill a phone each. A
+     border keeps a light screenshot apart from the page. */
+  .ks-screens {
+    margin: 2rem 0;
+  }
+
+  .ks-screens p {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .ks-screens img {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid var(--ks-rule);
+    border-radius: 0.5rem;
+  }
+
+  .ks-screens.narrow img {
+    flex: 0 1 22rem;
+  }
+
+  .ks-screens figcaption {
+    margin-top: 0.5rem;
+    color: var(--ks-ink-2);
+    font-size: 0.875rem;
+    text-align: center;
   }
 
   /* Only with scripts on: the inline onload that adds img-loaded is a script */
@@ -109,10 +153,40 @@
     }
   }
 
+  /*
+   * Faded labels in an inline SVG chart (role="img"): any fill-opacity below
+   * 0.8, on the text or a group around it, renders in the secondary ink
+   * instead, so the text keeps 4.5:1 in both themes, also on tinted shapes.
+   * Shapes keep their opacity.
+   */
+  svg[role="img"]
+    :is(
+      text[fill-opacity^="0."],
+      [fill-opacity^="0."] text
+    ):not([fill-opacity^="0.8"], [fill-opacity^="0.9"]) {
+    fill: var(--ks-ink-2);
+    fill-opacity: 1;
+  }
+
+  /*
+   * hast-table-scroll wraps each table in this box. A table wider than the
+   * column scrolls sideways inside it, so the page itself never does.
+   */
+  .table-scroll {
+    /* The padding keeps a header button's focus ring inside the box, which clips */
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.25rem 0;
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--ks-accent);
+      outline-offset: 4px;
+    }
+  }
+
   table {
     width: 100%;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
     border-collapse: collapse;
   }
 
@@ -145,6 +219,121 @@
 
   td {
     border-bottom: 1px solid var(--ks-rule);
+  }
+
+  /*
+   * Column help in a table header: a ? button whose tooltip spans the table
+   * just under the header row. CSS shows it on hover (which a tap triggers on
+   * touch screens) and on keyboard focus. Hovering the tooltip keeps it open,
+   * since it sits inside .ks-tip. A script in Post.astro closes it on Escape.
+   *
+   *   Type <span class="ks-tip"><button type="button" class="ks-tip-button"
+   *     aria-label="What the Type column means" aria-describedby="tip-type">?</button>
+   *   <span role="tooltip" id="tip-type" class="ks-tip-text">…</span></span>
+   */
+  thead {
+    position: relative;
+  }
+
+  .ks-tip-button {
+    display: inline-grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-left: 0.25rem;
+    padding: 0;
+    border: 1px solid var(--ks-rule);
+    border-radius: 50%;
+    background: var(--ks-surface);
+    color: var(--ks-ink-2);
+    font: inherit;
+    font-size: 0.6875rem;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: help;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--ks-accent);
+      color: var(--ks-accent-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ks-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .ks-tip-text {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ks-rule);
+    border-radius: var(--ks-radius-control);
+    background: var(--ks-surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    color: var(--ks-ink);
+    font-family: var(--ks-font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: normal;
+    text-transform: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.12s ease,
+      visibility 0.12s;
+
+    strong {
+      color: var(--ks-accent-text);
+    }
+  }
+
+  /*
+   * On a phone a wide table scrolls, so a tooltip as wide as the table could
+   * sit partly off screen. There it shows pinned to the bottom of the screen.
+   */
+  @media (max-width: 40rem) {
+    .ks-tip-text {
+      position: fixed;
+      top: auto;
+      right: 1rem;
+      bottom: 1rem;
+      left: 1rem;
+    }
+  }
+
+  .ks-tip:is(:hover, :focus-within):not([data-dismissed]) .ks-tip-text {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ks-tip-text {
+      transition: none;
+    }
+
+    /* Motion drawn over a diagram (a .ks-motion group in its SVG). The diagram
+       reads the same without it, so readers who ask for less motion get the
+       still version. */
+    .ks-motion {
+      display: none;
+    }
+  }
+
+  @media print {
+    .ks-motion {
+      display: none;
+    }
+  }
+
+  /* Column lines between cells, so wide tables read down as well as across */
+  :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--ks-rule);
   }
 
   tr:last-child td {

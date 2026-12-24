@@ -1,6 +1,6 @@
 // Writes src/data/github.json: activity and stats for every repo named in
 // src/content/projects (`activityRepo`, else `repo`), and which of those
-// repos depend on each other. Runs nightly in .github/workflows/github-data.yaml,
+// repos depend on each other. Runs every 6 hours in .github/workflows/github-data.yaml,
 // so the site build never calls GitHub. docs/decisions/0001 says how the site
 // turns this into a project's status.
 //

@@ -9,6 +9,9 @@ import hastMermaidBlocks from "./src/lib/hast-mermaid-blocks.ts";
 import hastFootnoteRefSeparators from "./src/lib/hast-footnote-ref-separators.ts";
 import hastHeadingMarks from "./src/lib/hast-heading-marks.ts";
 import hastHeadingLinks from "./src/lib/hast-heading-links.ts";
+import hastPostLinks from "./src/lib/hast-post-links.ts";
+import hastTableScroll from "./src/lib/hast-table-scroll.ts";
+import { postLinkTitles } from "./src/lib/post-titles.ts";
 
 export default defineConfig({
   site: "https://kylejs.me",
@@ -43,6 +46,8 @@ export default defineConfig({
         hastCallouts,
         hastMermaidBlocks,
         hastFootnoteRefSeparators,
+        hastPostLinks,
+        hastTableScroll,
       ],
       features: {
         gfm: { footnotes: { label: "References" } },
@@ -54,7 +59,7 @@ export default defineConfig({
       excludeLangs: ["mermaid"],
     },
   },
-  integrations: [react(), mdx()],
+  integrations: [react(), mdx(), postLinkTitles()],
   vite: {
     plugins: [tailwindcss()],
   },

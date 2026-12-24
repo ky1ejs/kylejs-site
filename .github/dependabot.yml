@@ -14,6 +14,14 @@ updates:
         update-types:
           - minor
           - patch
+        # 0.x packages get their own PRs: a minor bump of one is held for review
+        # (see dependabot-auto-merge.yml) and would otherwise hold the whole group.
+        exclude-patterns:
+          - "satori"
+          - "satteri"
+          - "@astrojs/markdown-satteri"
+          - "sharp"
+          - "prettier-plugin-tailwindcss"
 
   # Moves the commit SHAs the workflows pin actions to, and their tag
   # comments. These PRs always wait for a person: dependabot-auto-merge.yml

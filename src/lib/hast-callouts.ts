@@ -5,11 +5,18 @@ type ChildNode = ElementNode["children"][number];
 
 import { calloutIcons, calloutTitles, type CalloutType } from "../design/callouts.ts";
 
-// GitHub's [!IMPORTANT] renders as a note titled "Important"
-type MarkerType = CalloutType | "important";
+// GitHub's [!IMPORTANT] renders as a note titled "Important", and Obsidian's
+// [!INFO] as a note titled "Info"
+type MarkerType = CalloutType | "important" | "info";
 
-// Captures: [1] = type, [2] = title (rest of first line)
-const CALLOUT_REGEX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*([^\n]*)/i;
+// Captures: [1] = type, [2] = Obsidian fold marker ("-" folded, "+" open),
+// [3] = title (rest of first line)
+const CALLOUT_REGEX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\]([+-])?[ \t]*([^\n]*)/i;
+
+const ALIAS_TITLES: Partial<Record<MarkerType, string>> = {
+  important: "Important",
+  info: "Info",
+};
 
 /**
  * Copies a node into a plain object. Sätteri hands visitors lazy, read-only
@@ -64,6 +71,10 @@ function stripMarker(node: ChildNode): boolean {
  *           <div class="ks-callout-body">...</div>
  *         </aside>
  *
+ * Obsidian's fold marker makes it collapsible: `> [!NOTE]- Title` renders a
+ * closed <details class="ks-callout"> with the title in its <summary>, and
+ * `> [!NOTE]+ Title` the same, open.
+ *
  * The same markup as the Callout component in src/design/components.
  */
 export default defineHastPlugin({
@@ -75,8 +86,9 @@ export default defineHastPlugin({
       if (!match) return;
 
       const marker = match[1].toLowerCase() as MarkerType;
-      const type: CalloutType = marker === "important" ? "note" : marker;
-      const title = match[2].trim() || (marker === "important" ? "Important" : calloutTitles[type]);
+      const type: CalloutType = marker === "important" || marker === "info" ? "note" : marker;
+      const title = match[3].trim() || ALIAS_TITLES[marker] || calloutTitles[type];
+      const fold = match[2];
 
       const contentChildren = node.children.map(toPlain);
       for (const child of contentChildren) {
@@ -85,12 +97,16 @@ export default defineHastPlugin({
 
       ctx.replaceNode(node, {
         type: "element",
-        tagName: "aside",
-        properties: { className: ["ks-callout"], dataType: type },
+        tagName: fold ? "details" : "aside",
+        properties: {
+          className: ["ks-callout"],
+          dataType: type,
+          ...(fold === "+" ? { open: true } : {}),
+        },
         children: [
           {
             type: "element",
-            tagName: "p",
+            tagName: fold ? "summary" : "p",
             properties: { className: ["ks-callout-title"] },
             children: [
               {

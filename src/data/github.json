@@ -4,8 +4,8 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-13T20:27:51Z",
-    "commits90d": 82,
+    "lastCommit": "2026-12-20T19:03:49Z",
+    "commits90d": 80,
     "usedBy": []
   },
   "ky1ejs/3d-printer-profiles": {
@@ -22,8 +22,8 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-12T00:09:40Z",
-    "commits90d": 43,
+    "lastCommit": "2026-12-20T14:18:57Z",
+    "commits90d": 44,
     "usedBy": [
       "cut-watch/cut"
     ]
@@ -62,7 +62,7 @@
     "forks": 0,
     "archived": false,
     "language": "Go",
-    "lastCommit": "2026-12-19T15:26:45Z",
+    "lastCommit": "2026-12-24T00:23:05Z",
     "commits90d": 100,
     "usedBy": []
   },
@@ -76,11 +76,11 @@
     "usedBy": []
   },
   "ky1ejs/kstack": {
-    "stars": 5,
+    "stars": 6,
     "forks": 0,
     "archived": false,
     "language": "Shell",
-    "lastCommit": "2026-12-19T11:24:09Z",
+    "lastCommit": "2026-12-20T00:15:05Z",
     "commits90d": 100,
     "usedBy": []
   },
@@ -89,8 +89,8 @@
     "forks": 0,
     "archived": false,
     "language": "Shell",
-    "lastCommit": "2025-07-10T21:53:18Z",
-    "commits90d": 0,
+    "lastCommit": "2026-12-05T11:31:51Z",
+    "commits90d": 18,
     "usedBy": []
   },
   "ky1ejs/kylejs-zmk-configs": {
