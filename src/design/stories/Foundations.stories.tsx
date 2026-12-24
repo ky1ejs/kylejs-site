@@ -20,6 +20,8 @@ const COLOR_ROLES: Array<[key: keyof (typeof themes)["light"], label: string, cs
   ["accentText", "Accent text", "--ks-accent-text"],
   ["accentSoft", "Accent soft", "--ks-accent-soft"],
   ["onSoft", "On soft", "--ks-on-soft"],
+  ["linkExternal", "External link", "--ks-link-external"],
+  ["linkExternalHover", "External link hover", "--ks-link-external-hover"],
 ];
 
 /** Swatches read the CSS variables, so each column shows its own theme. */

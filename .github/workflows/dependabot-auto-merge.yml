@@ -15,8 +15,18 @@ jobs:
         uses: dependabot/fetch-metadata@v1
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+      # Under semver a 0.x minor bump (0.64 -> 0.65) may break, like a major
+      # one, so it waits for a person. A patch bump of a 0.x package still merges.
+      - name: Check for 0.x minor bumps
+        id: zero-minor
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          held=$(jq -r '[.[] | select(.updateType == "version-update:semver-minor" and (.prevVersion | startswith("0."))) | .dependencyName] | join(", ")' <<<"$DEPENDENCIES")
+          echo "held=$held" >> "$GITHUB_OUTPUT"
+          if [ -n "$held" ]; then echo "::notice::Not auto-merging: 0.x minor bump of $held"; fi
       - name: Approve PR and set automerge
-        if: ${{steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'}}
+        if: ${{ steps.zero-minor.outputs.held == '' && (steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor') }}
         run: gh pr review --approve "$PR_URL" && gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}

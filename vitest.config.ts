@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 // tests don't load Astro, Tailwind or the Markdown pipeline.
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     environment: "node",
   },
 });

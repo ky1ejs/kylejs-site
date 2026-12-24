@@ -6,6 +6,9 @@ import lexendLatinUrl from "@fontsource-variable/lexend/files/lexend-latin-wght-
 import monoLatinUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { getImage } from "astro:assets";
 import meImage from "../assets/me.jpg";
+import { ogImageFor } from "../lib/og";
+import { OG_HEIGHT, OG_WIDTH } from "../lib/og-card";
+import { relativeDateScript } from "../lib/relative-date-script";
 
 interface Props {
   title?: string;
@@ -29,14 +32,16 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") || "https://kylejs.me"
 // `build.format: "file"` puts `.html` in the build-time pathname; public URLs have none
 const pathname = Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
 const canonicalUrl = ogUrl || `${siteUrl}${pathname}`;
-// Pages without their own share image (home, about, the post list) use the
-// headshot, so a shared link still previews with an image
+// Pages without their own share image get a generated card (src/lib/og.ts).
+// A page with neither falls back to the headshot, so a link still previews
+const card = ogImage ? undefined : await ogImageFor(pathname);
 const defaultShareImage = await getImage({
   src: meImage,
   format: "jpg",
   width: Math.min(meImage.width, 1200),
 });
-const imageUrl = `${siteUrl}${ogImage ?? defaultShareImage.src}`;
+const imageUrl = `${siteUrl}${ogImage ?? card ?? defaultShareImage.src}`;
+const largeImage = Boolean(ogImage ?? card);
 ---
 
 <!doctype html>
@@ -70,13 +75,15 @@ const imageUrl = `${siteUrl}${ogImage ?? defaultShareImage.src}`;
     <meta property="og:site_name" content="Kyle Satti" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={imageUrl} />
+    {card && <meta property="og:image:width" content={String(OG_WIDTH)} />}
+    {card && <meta property="og:image:height" content={String(OG_HEIGHT)} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {publishedTime && <meta property="article:modified_time" content={publishedTime} />}
     {publishedTime && <meta property="article:author" content="Kyle Satti" />}
 
     {/* Twitter */}
     {/* The headshot fallback is square, which a large card would crop to 2:1 */}
-    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content={largeImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:creator" content="@_kylejs_" />
@@ -128,29 +135,12 @@ const imageUrl = `${siteUrl}${ogImage ?? defaultShareImage.src}`;
     </script>
 
     {/*
-      Relative post dates ("Posted yesterday"). "Today" depends on the reader's
-      time zone and the day they read the post, so the build can't set them.
-      They are applied before paint: by an inline call after each label on a
-      full load, and to the incoming document here on ClientRouter navigations.
+      Relative dates ("Posted 3 weeks ago", "updated yesterday"). "Today"
+      depends on the reader's time zone and the day they read the page, so the
+      build can't set them, and a static page must not freeze them. They are
+      applied before paint (see src/lib/relative-date-script.ts).
     */}
-    <script is:inline>
-      function applyRelativeDate(el) {
-        const [year, month, day] = (el.dataset.relativeDate ?? "").split("-").map(Number);
-        const posted = new Date(year, month - 1, day);
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        // Round, as a day across a DST change is 23 or 25 hours
-        const daysAgo = Math.round((today.getTime() - posted.getTime()) / 86400000);
-
-        if (daysAgo === 0) el.textContent = "Posted today";
-        else if (daysAgo === 1) el.textContent = "Posted yesterday";
-        else if (daysAgo > 1 && daysAgo <= 7) el.textContent = `Posted ${daysAgo} days ago`;
-      }
-
-      document.addEventListener("astro:before-swap", (e) => {
-        e.newDocument.querySelectorAll("[data-relative-date]").forEach(applyRelativeDate);
-      });
-    </script>
+    <script is:inline set:html={relativeDateScript} />
   </head>
   <body>
     <slot />

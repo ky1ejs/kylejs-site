@@ -5,6 +5,8 @@
 /* In Tailwind's components layer, so utility classes on the same element win */
 @import "../design/components.css" layer(components);
 @import "../design/prose.css" layer(components);
+/* Base layer, so a component's own link colour wins */
+@import "../design/links.css" layer(base);
 
 @theme {
   --breakpoint-sm: 460px;
@@ -28,6 +30,8 @@
   --color-on-soft: var(--ks-on-soft);
   --color-on-accent: var(--ks-on-accent);
   --color-accent-hover: var(--ks-accent-hover);
+  --color-link-external: var(--ks-link-external);
+  --color-link-external-hover: var(--ks-link-external-hover);
 
   --font-display: var(--ks-font-display);
   --font-mono: var(--ks-font-mono);
@@ -62,18 +66,6 @@
 
   strong {
     color: var(--ks-accent-text);
-  }
-
-  a {
-    color: var(--ks-accent-text);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-
-    &:hover {
-      color: var(--ks-accent-hover);
-      text-decoration-thickness: 2px;
-    }
   }
 
   :focus-visible {

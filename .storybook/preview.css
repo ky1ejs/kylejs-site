@@ -1,3 +1,7 @@
+/* Link colours by destination, in a layer so the unlayered component styles
+   win over them, as they do on the site */
+@import "../src/design/links.css" layer(base);
+
 /* Storybook canvas only. The site's own base styles live in global.css */
 body {
   margin: 0;
@@ -28,9 +32,4 @@ body {
 .sb-theme *::before,
 .sb-theme *::after {
   box-sizing: border-box;
-}
-
-.sb-theme a {
-  color: var(--ks-accent-text);
-  text-underline-offset: 3px;
 }

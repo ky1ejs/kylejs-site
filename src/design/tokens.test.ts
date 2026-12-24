@@ -41,6 +41,23 @@ describe("text contrast meets WCAG AA (4.5:1)", () => {
   }
 });
 
+// Hue alone can vanish for colour-blind readers, so an external link must
+// also differ in lightness from internal links and from body text. 1.4:1
+// keeps them apart under simulated deuteranopia and protanopia.
+const LINK_LIGHTNESS_GAP = 1.4;
+
+describe("external links stand apart from internal links and body text", () => {
+  for (const theme of themeNames) {
+    for (const other of ["accentText", "ink"] as const) {
+      it(`${theme}: linkExternal and ${other} differ in lightness`, () => {
+        expect(contrast(themes[theme].linkExternal, themes[theme][other])).toBeGreaterThanOrEqual(
+          LINK_LIGHTNESS_GAP,
+        );
+      });
+    }
+  }
+});
+
 describe("tokens.css matches tokens.ts", () => {
   const css = readFileSync(fileURLToPath(new URL("./tokens.css", import.meta.url)), "utf8");
 
@@ -49,9 +66,13 @@ describe("tokens.css matches tokens.ts", () => {
     const start = css.indexOf(selector);
     if (start < 0) throw new Error(`tokens.css has no ${selector} block`);
     const body = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
-    return Object.fromEntries(
-      [...body.matchAll(/(--ks-[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map(([, k, v]) => [k, v.toUpperCase()]),
+    const entries = [...body.matchAll(/(--ks-[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map(
+      ([, k, v]) => [k, v.toUpperCase()] as const,
     );
+    // A repeated declaration would otherwise just overwrite the first
+    const repeated = entries.map(([k]) => k).filter((k, i, keys) => keys.indexOf(k) !== i);
+    if (repeated.length) throw new Error(`${selector} declares ${repeated.join(", ")} more than once`);
+    return Object.fromEntries(entries);
   }
 
   const cssName = (key: keyof ThemeColors) =>
