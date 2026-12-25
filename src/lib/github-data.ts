@@ -10,7 +10,7 @@
  * type syntax that can be stripped.
  */
 
-export const GITHUB_DATA_URL =
+const GITHUB_DATA_URL =
   "https://github.com/ky1ejs/kylejs-site/releases/download/github-data/github.json";
 
 const ATTEMPTS = 4;
@@ -74,6 +74,7 @@ export function checkGithubData(value: unknown): GithubData {
  */
 export async function downloadGithubData({
   fetch = globalThis.fetch,
+  check = checkGithubData,
   retryDelayMs = RETRY_DELAY_MS,
 } = {}): Promise<GithubData | undefined> {
   let failure: unknown;
@@ -87,7 +88,7 @@ export async function downloadGithubData({
       const res = await fetch(GITHUB_DATA_URL, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (res.ok) return checkGithubData(await res.json());
+      if (res.ok) return check(await res.json());
       failure = res.status === 404 ? undefined : `HTTP ${res.status}`;
     } catch (error) {
       failure = error;

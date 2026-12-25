@@ -16,6 +16,11 @@ on:
   # Rebuilds even when the data hasn't changed. On a branch other than main it
   # only fetches: a way to test the script
   workflow_dispatch:
+    inputs:
+      from_scratch:
+        description: "The published file is gone: collect everything anew"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,10 +58,12 @@ jobs:
         run: node scripts/fetch-github-data.mjs github.json
         env:
           GITHUB_TOKEN: ${{ secrets.GH_DATA_TOKEN || secrets.GITHUB_TOKEN }}
+          FROM_SCRATCH: ${{ inputs.from_scratch }}
 
       # A prerelease, so it never shows as the repo's latest release.
       # `--clobber` deletes the old file before it uploads the new one, hence
-      # the retries: until one works there is no file, and builds fail
+      # the retries. If all of them fail there is no file, and builds fail until
+      # a run by hand with "from scratch" ticked publishes a new one
       - name: Publish the data
         if: github.ref == 'refs/heads/main' && steps.fetch.outputs.changed == 'true'
         env:

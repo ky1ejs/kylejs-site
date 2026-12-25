@@ -101,7 +101,8 @@ const sections = {
               updated: lastCommitAt(p.data) || undefined,
               dataset: {
                 topic: p.data.group,
-                status: displayStatus(p.data),
+                // Its section when grouped by status
+                status: displayStatus(p.data) ?? "new",
                 rank: String(byActivity.indexOf(p)),
                 updated: lastCommitAt(p.data),
                 name: p.data.title,

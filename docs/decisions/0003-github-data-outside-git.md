@@ -17,9 +17,11 @@ Supersedes the refresh described in [0001](0001-project-status.md). How a status
 ## When something fails
 
 - **GitHub's API fails, or the token has expired:** the job fails before it publishes anything. The published file and the live site stay as they were.
-- **A build can't download the file, or the file is malformed:** four tries, then the build fails. Cloudflare keeps serving the last deployment. The build never falls back to blank stats, because a project without data shows as Active.
-- **The dev server can't download it:** it warns and shows projects by their frontmatter, so `pnpm dev` works offline. Restart it to try again.
+- **A build can't download the file, or the file is malformed:** four tries, then the build fails. Cloudflare keeps serving the last deployment. The build never falls back to blank stats.
+- **A project's repo isn't in the file yet,** because the project was just added: it shows with no status and no stats, under "Just added" when /projects is grouped by status, rather than as Active, which could be wrong.
+- **The dev server can't download it:** it warns and shows projects with no status but their frontmatter's, so `pnpm dev` works offline. Restart it to try again.
 - **The deploy hook fails:** the job fails with the new data already published. The next build of any kind picks it up. Re-running the job, or running the workflow by hand, rebuilds even though the data is unchanged.
+- **The published file is gone:** builds fail, and so does the job, because values it should have kept would be lost without a sign. Run the workflow by hand with "from scratch" ticked, using a token that can read Cut, then check /projects for a project that lost its In use status.
 
 ## Why not fetch inside the build
 
@@ -31,7 +33,8 @@ It is the one place in the repo's own GitHub that a workflow can write with its 
 
 ## Limits
 
-- The data is 6 hours old at most, plus a build. A project added in a pull request shows without stats in its preview, and gets them minutes after it merges.
+- The data is 6 hours old at most, plus a build. A project added in a pull request shows without a status or stats in its preview, and gets them minutes after it merges.
+- A new field takes two pull requests: publish it first, then have the build require and read it. The build checks every field, so a field the published file lacks fails it.
 - GitHub turns off scheduled workflows in a public repo after 60 days with no activity. The refresh used to commit, which counted; now only real work and dependency updates do. **Enable workflow** in the Actions tab turns it back on.
 - The deploy hook's URL is a repository secret, `CLOUDFLARE_DEPLOY_HOOK`. Anyone holding it can only start a build of `main`.
 

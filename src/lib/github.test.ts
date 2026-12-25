@@ -128,8 +128,10 @@ describe("activityFrom", () => {
     expect(lastCommitAt(both)).toBe(data["o/private"].lastCommit);
   });
 
-  it("shows a repo the data doesn't have yet by its frontmatter", () => {
-    expect(displayStatus({ repo: "o/new" })).toBe("active");
+  it("gives a repo the data doesn't have yet no status but its frontmatter's", () => {
+    expect(displayStatus({ repo: "o/new" })).toBeUndefined();
+    expect(displayStatus({ repo: "o/new", status: "parked" })).toBe("parked");
+    expect(displayStatus({})).toBe("active");
     expect(repoMeta({ repo: "o/new" })).toBeUndefined();
     expect(lastCommitAt({ repo: "o/new" })).toBe("");
   });

@@ -16,7 +16,8 @@ export const STATUS_LABEL: Record<ProjectStatus, string> = {
 export interface ProjectItemProps {
   title: string;
   description: string;
-  status: ProjectStatus;
+  /** Omit while it isn't known, and no pill shows. */
+  status?: ProjectStatus;
   /** GitHub repo as "owner/name". */
   repo?: string;
   /** Live site. When both exist, the title links to the site. */
@@ -58,7 +59,9 @@ export function ProjectItem({
         ) : (
           <span className="ks-area-item-title">{title}</span>
         )}
-        <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
+        {status && (
+          <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
+        )}
         <MetaLine meta={meta} date={updated} datePrefix="updated" />
       </span>
       <p className="ks-area-item-desc">{description}</p>

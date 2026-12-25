@@ -66,18 +66,21 @@ const areaProjects = groupByArea(
 const postsFor = (area: (typeof areas)[number]) => areaPosts.get(area.id) ?? [];
 
 type Project = (typeof projects)[number];
-const projectItem = (p: Project) => ({
-  kind: STATUS_LABEL[displayStatus(p.data)],
-  title: p.data.title,
-  desc: p.data.description,
-  href:
-    p.data.url ??
-    (p.data.repo ? `https://github.com/${p.data.repo}` : undefined),
-  accent: displayStatus(p.data) === "active",
-  meta: repoMeta(p.data),
-  date: lastCommitAt(p.data) || undefined,
-  datePrefix: "updated",
-});
+const projectItem = (p: Project) => {
+  const status = displayStatus(p.data);
+  return {
+    kind: status ? STATUS_LABEL[status] : "Project",
+    title: p.data.title,
+    desc: p.data.description,
+    href:
+      p.data.url ??
+      (p.data.repo ? `https://github.com/${p.data.repo}` : undefined),
+    accent: status === "active",
+    meta: repoMeta(p.data),
+    date: lastCommitAt(p.data) || undefined,
+    datePrefix: "updated",
+  };
+};
 
 /** Ranked projects, then posts newest first, then other projects, then the area's own items. */
 const itemsFor = (area: (typeof areas)[number]) => {

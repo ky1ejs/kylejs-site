@@ -36,8 +36,7 @@ function isQuiet(s: RepoStats, now: Date): boolean {
  *   on it, or the frontmatter says `in-use`
  * - parked: anything else with no commit in six months
  * `status: active` or `parked` in the frontmatter wins over the data, below
- * archived. A project without GitHub data shows its frontmatter status, else
- * active.
+ * archived. A project with no repo shows its frontmatter status, else active.
  */
 export function statusFor(
   override: StatusOverride | undefined,
@@ -88,8 +87,15 @@ export function activityFrom(data: GithubData) {
     return repo ? data[repo] : undefined;
   };
   return {
-    displayStatus: (p: ProjectData) =>
-      statusFor(p.status, statsOf(p), new Date(), data),
+    /**
+     * undefined for a repo the data doesn't have yet, as when a project was
+     * just added: calling it active could be wrong.
+     */
+    displayStatus: (p: ProjectData): ProjectStatus | undefined => {
+      const s = statsOf(p);
+      const pending = !s && !p.status && (p.activityRepo ?? p.repo);
+      return pending ? undefined : statusFor(p.status, s, new Date(), data);
+    },
     compareActivity: (a: ProjectData, b: ProjectData) =>
       compareStats(statsOf(a), statsOf(b)),
     repoMeta: (p: ProjectData) => metaFor(statsOf(p)),
