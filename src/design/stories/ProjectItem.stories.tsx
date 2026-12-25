@@ -33,3 +33,7 @@ export const WithSite: Story = {
     updated: "2025-06-23T18:13:48Z",
   },
 };
+export const JustAdded: Story = {
+  name: "Just added, no status yet",
+  args: { status: undefined },
+};

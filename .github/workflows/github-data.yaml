@@ -37,9 +37,12 @@ jobs:
       # To replace the file on the release
       contents: write
     steps:
+      # The branch as it is now: re-running an old run would otherwise read that
+      # run's project list and publish data without the projects added since
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
 
       - name: Use Node.js
