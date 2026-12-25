@@ -22,8 +22,8 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-25T05:21:58Z",
-    "commits90d": 45,
+    "lastCommit": "2026-12-25T13:32:21Z",
+    "commits90d": 48,
     "usedBy": [
       "cut-watch/cut"
     ]
@@ -125,7 +125,7 @@
     "forks": 0,
     "archived": false,
     "language": "TypeScript",
-    "lastCommit": "2026-12-25T05:21:24Z",
+    "lastCommit": "2026-12-25T13:14:38Z",
     "commits90d": 99,
     "usedBy": []
   },
