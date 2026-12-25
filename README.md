@@ -98,3 +98,21 @@ https://<branch-name>-kylejs-site.k-830.workers.dev     # branch preview
 Previews are versions uploaded without production traffic routed to them, so
 opening one never affects the live site. The build logs are linked from the same
 comment, which is the place to look when a preview doesn't come up.
+
+### GitHub data
+
+The project statuses and stats come from GitHub. `github-data.yaml` collects
+them every 6 hours, publishes them as one file on the
+[`github-data` release](https://github.com/ky1ejs/kylejs-site/releases/tag/github-data),
+and, when they changed, has Cloudflare rebuild `main` through a deploy hook.
+Builds download that file, so they need no GitHub token and nothing generated
+is committed. A build that can't get the file fails, and the live site stays as
+it was. [Decision 0003](docs/decisions/0003-github-data-outside-git.md) has the
+reasons.
+
+The workflow reads two repository secrets:
+
+| Secret | What it is |
+|---|---|
+| `GH_DATA_TOKEN` | Fine-grained token with read access to the private repos a project takes its stats from |
+| `CLOUDFLARE_DEPLOY_HOOK` | URL of a deploy hook for `main` (Workers & Pages → `kylejs-site` → Settings → Builds → Deploy Hooks) |

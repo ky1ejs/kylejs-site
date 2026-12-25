@@ -1,28 +1,35 @@
-// Writes src/data/github.json: activity and stats for every repo named in
-// src/content/projects (`activityRepo`, else `repo`), and which of those
-// repos depend on each other. Runs every 6 hours in .github/workflows/github-data.yaml,
-// so the site build never calls GitHub. docs/decisions/0001 says how the site
-// turns this into a project's status.
+// Collects activity and stats for every repo named in src/content/projects
+// (`activityRepo`, else `repo`), and which of those repos depend on each
+// other, into one JSON file. .github/workflows/github-data.yaml runs it every
+// 6 hours and publishes the file for site builds to download
+// (docs/decisions/0003). docs/decisions/0001 says how the site turns it into a
+// project's status.
 //
-// A repo the token can't read (a private repo in another org, say) keeps its
-// previous entry, with a warning, rather than failing the run.
+// Starts from the published file: a repo the token can't read (a private repo
+// in another org, say) keeps its previous entry, with a warning, rather than
+// failing the run. With nothing to keep, the run fails.
 //
-// Usage: GITHUB_TOKEN=... node scripts/fetch-github-data.mjs
-// Locally: GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs
-import { existsSync } from "node:fs";
-import { readdir, readFile, writeFile } from "node:fs/promises";
+// Usage: GITHUB_TOKEN=... node scripts/fetch-github-data.mjs <output file>
+// Locally: GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs github.json
+//
+// In GitHub Actions it sets the step output `changed` to true or false.
+import { appendFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
 import console from "node:console";
+import {
+  checkGithubData,
+  downloadGithubData,
+} from "../src/lib/github-data.ts";
 
 const PROJECTS_DIR = "src/content/projects";
-const OUT = "src/data/github.json";
 const RECENT_DAYS = 90;
 
 const token = process.env.GITHUB_TOKEN;
-if (!token) {
+const outFile = process.argv[2];
+if (!token || !outFile) {
   console.error(
-    "Set GITHUB_TOKEN. Locally: GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs",
+    "Usage: GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs <output file>",
   );
   process.exit(1);
 }
@@ -62,7 +69,9 @@ for (const file of files) {
 }
 repos.sort((a, b) => a.localeCompare(b));
 
-const previous = existsSync(OUT) ? JSON.parse(await readFile(OUT, "utf8")) : {};
+const published = await downloadGithubData();
+if (!published) console.warn("No published data; starting from nothing");
+const previous = published ?? {};
 
 // Midnight UTC, so runs on the same day ask the same question
 const since = new Date(Date.now() - RECENT_DAYS * 86_400_000);
@@ -103,7 +112,7 @@ function repoOfPackage(purl) {
 // The repos each repo depends on, from GitHub's dependency graph (its SBOM
 // endpoint, which needs only read access to the repo's contents). undefined
 // when the graph can't be read: it is off for the repo, or the token can't
-// see it.
+// see it (404), or GitHub failed and there are previous edges to keep.
 async function dependenciesOf(full) {
   const res = await globalThis.fetch(
     `https://api.github.com/repos/${full}/dependency-graph/sbom`,
@@ -115,7 +124,13 @@ async function dependenciesOf(full) {
       },
     },
   );
-  if (!res.ok) return undefined;
+  if (!res.ok) {
+    if (res.status !== 404 && !previous[full])
+      throw new Error(
+        `No dependency graph for ${full} (HTTP ${res.status}), and there are no previous edges to keep`,
+      );
+    return undefined;
+  }
   const { sbom } = await res.json();
   const found = new Set();
   for (const pkg of sbom.packages ?? []) {
@@ -155,7 +170,10 @@ const isBot = (node) =>
 const out = {};
 repos.forEach((full, i) => {
   const repo = data[`r${i}`];
-  if (!repo) {
+  // No default branch where there was one: the token can see the repo but not
+  // its contents. Without its commits the project would show as parked.
+  const contentsHidden = !repo?.defaultBranchRef && previous[full]?.lastCommit;
+  if (!repo || contentsHidden) {
     if (!previous[full])
       throw new Error(
         `Can't read ${full}, and there is no previous entry to keep`,
@@ -185,6 +203,13 @@ repos.forEach((full, i) => {
   };
 });
 
-// No timestamp in the file: it only changes, and gets committed, when the data does
-await writeFile(OUT, JSON.stringify(out, null, 2) + "\n");
-console.log(`Wrote ${repos.length} repos to ${OUT}`);
+// No timestamp in the file, so it only changes when the data does
+const changed =
+  JSON.stringify(checkGithubData(out)) !== JSON.stringify(published);
+await writeFile(outFile, JSON.stringify(out, null, 2) + "\n");
+if (process.env.GITHUB_OUTPUT) {
+  await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+}
+console.log(
+  `Wrote ${repos.length} repos to ${outFile}: ${changed ? "changed" : "same as published"}`,
+);

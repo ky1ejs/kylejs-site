@@ -15,12 +15,11 @@ import {
 } from "../design/components";
 import meImage from "../assets/me.jpg";
 import { groupByArea } from "../lib/area-entries";
-import {
-  compareActivity,
-  displayStatus,
-  lastCommitAt,
-  repoMeta,
-} from "../lib/github";
+import { projectActivity } from "../lib/github";
+
+// Fails the build when the data can't be downloaded
+const { compareActivity, displayStatus, lastCommitAt, repoMeta } =
+  await projectActivity();
 
 const areas = (await getCollection("areas")).sort(
   (a, b) => a.data.order - b.data.order,
