@@ -1,3 +1,4 @@
+import console from "node:console";
 import { describe, expect, it, vi } from "vitest";
 import { collectGithubData } from "./github-data.mjs";
 
@@ -43,7 +44,7 @@ const repo = (entry, overrides) => ({
   ...overrides,
 });
 
-const json = (body, status = 200) => Response.json(body, { status });
+const json = (body, status = 200) => globalThis.Response.json(body, { status });
 
 /** GitHub answering as `previous` says, except where overridden. */
 function collect({ app, action, errors, graphql, sbom, published = previous }) {
