@@ -5,7 +5,8 @@ import { MetaLine } from "./RelativeDate";
 export interface ProjectCardProps {
   title: string;
   description: string;
-  status: ProjectStatus;
+  /** Omit while it isn't known, and no pill shows. */
+  status?: ProjectStatus;
   /** GitHub repo as "owner/name". */
   repo?: string;
   /** Live site. When both exist, the card links to the site. */
@@ -35,7 +36,9 @@ export function ProjectCard({
     <>
       <span className="ks-project-card-head">
         <span className="ks-project-card-title">{title}</span>
-        <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
+        {status && (
+          <Pill accent={status === "active"}>{STATUS_LABEL[status]}</Pill>
+        )}
       </span>
       <span className="ks-project-card-desc">{description}</span>
       <MetaLine meta={meta} date={updated} datePrefix="updated" />

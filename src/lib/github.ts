@@ -1,21 +1,9 @@
-import data from "../data/github.json";
 import type { ProjectStatus } from "../design/components";
-
-/** One repo's entry in src/data/github.json, written by scripts/fetch-github-data.mjs. */
-export interface RepoStats {
-  stars: number;
-  forks: number;
-  archived: boolean;
-  language: string | null;
-  /** ISO date of the newest non-bot commit on the default branch. */
-  lastCommit: string | null;
-  /** Non-bot commits in the last 90 days, up to 100. */
-  commits90d: number;
-  /** Repos on the site whose dependency graph names this one, e.g. a workflow using an action. */
-  usedBy?: string[];
-}
-
-const stats: Record<string, RepoStats> = data;
+import {
+  downloadGithubData,
+  type GithubData,
+  type RepoStats,
+} from "./github-data";
 
 /** A project's frontmatter `status`, which adjusts what GitHub activity says. */
 type StatusOverride =
@@ -31,11 +19,6 @@ interface ProjectData {
 const MIN_STARS = 5;
 /** A project with no commit for this long shows as parked. */
 const PARKED_AFTER_DAYS = 183;
-
-function repoStats(project: ProjectData): RepoStats | undefined {
-  const repo = project.activityRepo ?? project.repo;
-  return repo ? stats[repo] : undefined;
-}
 
 /** No commit in six months, or no commits at all. */
 function isQuiet(s: RepoStats, now: Date): boolean {
@@ -53,20 +36,19 @@ function isQuiet(s: RepoStats, now: Date): boolean {
  *   on it, or the frontmatter says `in-use`
  * - parked: anything else with no commit in six months
  * `status: active` or `parked` in the frontmatter wins over the data, below
- * archived. A project without GitHub data shows its frontmatter status, else
- * active.
+ * archived. A project with no repo shows its frontmatter status, else active.
  */
 export function statusFor(
   override: StatusOverride | undefined,
   s: RepoStats | undefined,
   now = new Date(),
-  all: Record<string, RepoStats> = stats,
+  all: GithubData = {},
 ): ProjectStatus {
   if (s?.archived || override === "archived") return "archived";
   if (override === "active" || override === "parked") return override;
   if (!s) return override ?? "active";
   if (isQuiet(s, now)) {
-    const usedByActive = (s.usedBy ?? []).some((repo) => {
+    const usedByActive = s.usedBy.some((repo) => {
       const dependent = all[repo];
       return dependent && !dependent.archived && !isQuiet(dependent, now);
     });
@@ -98,11 +80,45 @@ export function metaFor(s: RepoStats | undefined): string | undefined {
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
-export const displayStatus = (p: ProjectData) =>
-  statusFor(p.status, repoStats(p));
-export const compareActivity = (a: ProjectData, b: ProjectData) =>
-  compareStats(repoStats(a), repoStats(b));
-export const repoMeta = (p: ProjectData) => metaFor(repoStats(p));
+/** What the pages show for a project, read from `data`. */
+export function activityFrom(data: GithubData) {
+  const statsOf = (p: ProjectData): RepoStats | undefined => {
+    const repo = p.activityRepo ?? p.repo;
+    return repo ? data[repo] : undefined;
+  };
+  return {
+    /**
+     * undefined for a repo the data doesn't have yet, as when a project was
+     * just added: calling it active could be wrong.
+     */
+    displayStatus: (p: ProjectData): ProjectStatus | undefined => {
+      const s = statsOf(p);
+      const pending = !s && !p.status && (p.activityRepo ?? p.repo);
+      return pending ? undefined : statusFor(p.status, s, new Date(), data);
+    },
+    compareActivity: (a: ProjectData, b: ProjectData) =>
+      compareStats(statsOf(a), statsOf(b)),
+    repoMeta: (p: ProjectData) => metaFor(statsOf(p)),
+    /** ISO date of the last commit, or "" without one. */
+    lastCommitAt: (p: ProjectData) => statsOf(p)?.lastCommit ?? "",
+  };
+}
 
-/** ISO date of the last commit, or "" without one. */
-export const lastCommitAt = (p: ProjectData) => repoStats(p)?.lastCommit ?? "";
+async function loadActivity() {
+  try {
+    const data = await downloadGithubData();
+    if (!data) throw new Error("No GitHub data is published");
+    return activityFrom(data);
+  } catch (error) {
+    // A build without the data would show wrong statuses, so it fails and the
+    // live site stays as it is. The dev server still has to work offline.
+    if (!import.meta.env.DEV) throw error;
+    console.warn("Showing projects without GitHub data:", error);
+    return activityFrom({});
+  }
+}
+
+let activity: ReturnType<typeof loadActivity> | undefined;
+
+/** The published GitHub data, downloaded once per build or dev server. */
+export const projectActivity = () => (activity ??= loadActivity());

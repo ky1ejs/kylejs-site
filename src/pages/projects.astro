@@ -4,12 +4,11 @@ import Site from "../layouts/Site.astro";
 import { ProjectItem, Segmented } from "../design/components";
 import { projectGroups } from "../lib/project-groups";
 import { statusGroups } from "../lib/project-statuses";
-import {
-  compareActivity,
-  displayStatus,
-  lastCommitAt,
-  repoMeta,
-} from "../lib/github";
+import { projectActivity } from "../lib/github";
+
+// Fails the build when the data can't be downloaded
+const { compareActivity, displayStatus, lastCommitAt, repoMeta } =
+  await projectActivity();
 
 const projects = await Promise.all(
   (await getCollection("projects")).map(async (p) => ({
@@ -102,7 +101,8 @@ const sections = {
               updated: lastCommitAt(p.data) || undefined,
               dataset: {
                 topic: p.data.group,
-                status: displayStatus(p.data),
+                // Its section when grouped by status
+                status: displayStatus(p.data) ?? "new",
                 rank: String(byActivity.indexOf(p)),
                 updated: lastCommitAt(p.data),
                 name: p.data.title,
