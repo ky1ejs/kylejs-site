@@ -25,8 +25,9 @@ jobs:
           held=$(jq -r '[.[] | select(.updateType == "version-update:semver-minor" and (.prevVersion | startswith("0."))) | .dependencyName] | join(", ")' <<<"$DEPENDENCIES")
           echo "held=$held" >> "$GITHUB_OUTPUT"
           if [ -n "$held" ]; then echo "::notice::Not auto-merging: 0.x minor bump of $held"; fi
+      # GitHub Actions updates always wait for a person
       - name: Approve PR and set automerge
-        if: ${{ steps.zero-minor.outputs.held == '' && (steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor') }}
+        if: ${{ steps.metadata.outputs.package-ecosystem != 'github_actions' && steps.zero-minor.outputs.held == '' && (steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor') }}
         run: gh pr review --approve "$PR_URL" && gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
