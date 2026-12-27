@@ -23,7 +23,7 @@
     "test:design": "playwright test"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/mdx": "^8.2.1",
     "@astrojs/react": "^7.1.11",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
