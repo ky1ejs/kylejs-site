@@ -5,7 +5,7 @@
     "archived": false,
     "language": "Swift",
     "lastCommit": "2026-12-28T00:05:32Z",
-    "commits90d": 80,
+    "commits90d": 78,
     "usedBy": []
   },
   "ky1ejs/3d-printer-profiles": {
@@ -125,7 +125,7 @@
     "forks": 0,
     "archived": false,
     "language": "TypeScript",
-    "lastCommit": "2026-12-28T12:07:56Z",
+    "lastCommit": "2026-12-28T18:17:59Z",
     "commits90d": 100,
     "usedBy": []
   },
@@ -143,7 +143,7 @@
     "forks": 0,
     "archived": false,
     "language": "Swift",
-    "lastCommit": "2026-12-28T10:21:50Z",
+    "lastCommit": "2026-12-28T18:10:30Z",
     "commits90d": 100,
     "usedBy": []
   },
