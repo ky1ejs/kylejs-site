@@ -13,6 +13,13 @@
 const GITHUB_DATA_URL =
   "https://github.com/ky1ejs/kylejs-site/releases/download/github-data/github.json";
 
+/**
+ * The last copy committed before the data left git, at a commit on main. Used
+ * only while nothing is published, so the first build needs no release.
+ */
+const SEED_URL =
+  "https://raw.githubusercontent.com/ky1ejs/kylejs-site/55bdbf48514f054ff169bd95ce26cbf06f8f2b80/src/data/github.json";
+
 const ATTEMPTS = 4;
 const RETRY_DELAY_MS = 2_000;
 const TIMEOUT_MS = 15_000;
@@ -67,16 +74,21 @@ export function checkGithubData(value: unknown): GithubData {
   return value as GithubData;
 }
 
+const defaults = {
+  fetch: globalThis.fetch,
+  check: checkGithubData,
+  retryDelayMs: RETRY_DELAY_MS,
+};
+
 /**
- * Downloads and checks the published file. Resolves to undefined when no file
- * is published (404), and throws when it can't be downloaded or is malformed.
- * Both are retried first: replacing the file leaves a moment with none.
+ * The file at `url`, checked. Resolves to undefined when there is none (404),
+ * and throws when it can't be downloaded or is malformed. Both are retried
+ * first: replacing the published file leaves a moment with none.
  */
-export async function downloadGithubData({
-  fetch = globalThis.fetch,
-  check = checkGithubData,
-  retryDelayMs = RETRY_DELAY_MS,
-} = {}): Promise<GithubData | undefined> {
+async function download(
+  url: string,
+  { fetch, check, retryDelayMs }: typeof defaults,
+): Promise<GithubData | undefined> {
   let failure: unknown;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     if (attempt > 1) {
@@ -85,7 +97,7 @@ export async function downloadGithubData({
       );
     }
     try {
-      const res = await fetch(GITHUB_DATA_URL, {
+      const res = await fetch(url, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (res.ok) return check(await res.json());
@@ -95,7 +107,24 @@ export async function downloadGithubData({
     }
   }
   if (failure === undefined) return undefined;
-  throw new Error(`Can't get GitHub data from ${GITHUB_DATA_URL}`, {
-    cause: failure,
-  });
+  throw new Error(`Can't get GitHub data from ${url}`, { cause: failure });
+}
+
+/**
+ * The published data, or the seed when nothing is published. Throws when
+ * neither can be had, and when the published file is there but unreachable or
+ * malformed: old data must not hide that.
+ */
+export async function downloadGithubData(
+  options: Partial<typeof defaults> = {},
+): Promise<{ data: GithubData; published: boolean }> {
+  const settings = { ...defaults, ...options };
+  const data = await download(GITHUB_DATA_URL, settings);
+  if (data) return { data, published: true };
+  console.warn(
+    "No GitHub data is published. Using the last copy committed to git, until the Update GitHub data workflow publishes some",
+  );
+  const seed = await download(SEED_URL, settings);
+  if (!seed) throw new Error(`No GitHub data at ${SEED_URL}`);
+  return { data: seed, published: false };
 }

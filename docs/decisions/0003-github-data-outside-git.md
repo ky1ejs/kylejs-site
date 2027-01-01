@@ -10,9 +10,10 @@ Supersedes the refresh described in [0001](0001-project-status.md). How a status
 
 ## Choice
 
-1. `.github/workflows/github-data.yaml` runs `scripts/fetch-github-data.mjs` every 6 hours, and when a push to `main` changes a project. It starts from the last published data, so a repo it can't read keeps its previous values.
+1. `.github/workflows/github-data.yaml` runs `scripts/fetch-github-data.mjs` every 6 hours, and when a push to `main` changes a project or how the data is collected. It starts from the last published data, so a repo it can't read keeps its previous values.
 2. When the data changed, the job replaces `github.json` on the repo's `github-data` release and POSTs to a Cloudflare [deploy hook](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/), which makes Workers Builds build and deploy `main` as it is. When nothing changed, it does neither.
 3. Every build, wherever it runs, downloads that file over its public URL (`src/lib/github-data.ts`), checks its shape, and reads statuses from it.
+4. While nothing is published, builds and the job start from a seed: the last `github.json` committed to `main`, read from that commit by its hash. So the change could merge with no release made by hand, and the run its merge starts publishes the first one.
 
 ## When something fails
 
@@ -21,7 +22,7 @@ Supersedes the refresh described in [0001](0001-project-status.md). How a status
 - **A project's repo isn't in the file yet,** because the project was just added: it shows with no status and no stats, under "Just added" when /projects is grouped by status, rather than as Active, which could be wrong.
 - **The dev server can't download it:** it warns and shows projects with no status but their frontmatter's, so `pnpm dev` works offline. Restart it to try again.
 - **The deploy hook fails:** the job fails with the new data already published. The next build of any kind picks it up. Re-running the job, or running the workflow by hand, rebuilds even though the data is unchanged.
-- **The published file is gone:** builds fail, and so does the job, because values it should have kept would be lost without a sign. Run the workflow by hand with "from scratch" ticked, using a token that can read Cut, then check /projects for a project that lost its In use status.
+- **The published file is gone:** builds warn and use the seed, so statuses can be out of date, and the next run publishes a new file. A repo that run can't read gets the seed's values for it. A file that is there but unreachable or malformed still fails the build, so the seed never hides a fault.
 
 ## Why not fetch inside the build
 
@@ -36,7 +37,7 @@ It is the one place in the repo's own GitHub that a workflow can write with its 
 - The data is 6 hours old at most, plus a build. A project added in a pull request shows without a status or stats in its preview, and gets them minutes after it merges.
 - A new field takes two pull requests: publish it first, then have the build require and read it. The build checks every field, so a field the published file lacks fails it.
 - GitHub turns off scheduled workflows in a public repo after 60 days with no activity. The refresh used to commit, which counted; now only real work and dependency updates do. **Enable workflow** in the Actions tab turns it back on.
-- The deploy hook's URL is a repository secret, `CLOUDFLARE_DEPLOY_HOOK`. Anyone holding it can only start a build of `main`.
+- The deploy hook's URL is a repository secret, `CLOUDFLARE_DEPLOY_HOOK`. Anyone holding it can only start a build of `main`. While it isn't set the job still publishes, with a warning on the run, and the site picks the data up at `main`'s next build.
 
 ## What would reopen this
 

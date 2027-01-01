@@ -107,7 +107,8 @@ them every 6 hours, publishes them as one file on the
 and, when they changed, has Cloudflare rebuild `main` through a deploy hook.
 Builds download that file, so they need no GitHub token and nothing generated
 is committed. A build that can't get the file fails, and the live site stays as
-it was. [Decision 0003](docs/decisions/0003-github-data-outside-git.md) has the
+it was. Only when no file is published at all does a build use the last copy
+that was committed to git. [Decision 0003](docs/decisions/0003-github-data-outside-git.md) has the
 reasons.
 
 The workflow reads two repository secrets:

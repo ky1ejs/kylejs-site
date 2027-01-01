@@ -7,9 +7,8 @@
 //
 // Starts from the published file: a repo the token can't read (a private repo
 // in another org, say) keeps its previous entry, with a warning, rather than
-// failing the run. A run that finds nothing published fails, because values it
-// should have kept would be lost without a sign; FROM_SCRATCH=true overrides
-// that when the file is really gone.
+// failing the run. When nothing is published, it starts from the last copy
+// committed to git instead, and always reports a change.
 //
 // Usage: GITHUB_TOKEN=... node scripts/fetch-github-data.mjs <output file>
 // Locally: GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github-data.mjs github.json
@@ -52,20 +51,17 @@ repos.sort((a, b) => a.localeCompare(b));
 
 // Unchecked: when a new field is added, the published file doesn't have it yet.
 // What this run writes is checked below
-const published = await downloadGithubData({ check: (data) => data });
-if (!published && process.env.FROM_SCRATCH !== "true") {
-  console.error(
-    "No GitHub data is published. If the file is really gone, run again with FROM_SCRATCH=true",
-  );
-  process.exit(1);
-}
+const { data: previous, published } = await downloadGithubData({
+  check: (data) => data,
+});
 
 const data = checkGithubData(
-  await collectGithubData({ repos, token, previous: published ?? {} }),
+  await collectGithubData({ repos, token, previous }),
 );
 
 // No timestamp in the file, so it only changes when the data does
-const changed = JSON.stringify(data) !== JSON.stringify(published);
+const changed =
+  !published || JSON.stringify(data) !== JSON.stringify(previous);
 await writeFile(outFile, JSON.stringify(data, null, 2) + "\n");
 if (process.env.GITHUB_OUTPUT) {
   await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);

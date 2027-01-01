@@ -106,9 +106,7 @@ export function activityFrom(data: GithubData) {
 
 async function loadActivity() {
   try {
-    const data = await downloadGithubData();
-    if (!data) throw new Error("No GitHub data is published");
-    return activityFrom(data);
+    return activityFrom((await downloadGithubData()).data);
   } catch (error) {
     // A build without the data would show wrong statuses, so it fails and the
     // live site stays as it is. The dev server still has to work offline.

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkGithubData, downloadGithubData } from "./github-data";
 
 const entry = {
@@ -38,13 +38,22 @@ describe("checkGithubData", () => {
 });
 
 describe("downloadGithubData", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   /** Answers with each response in turn, repeating the last. */
   const answering = (...responses: (() => Response)[]) => {
-    const fetch = vi.fn(async () =>
+    const fetch = vi.fn<(url: unknown) => Promise<Response>>(async () =>
       (responses.length > 1 ? responses.shift()! : responses[0])(),
     );
     return { fetch, retryDelayMs: 0 };
   };
+  const isSeed = (url: unknown) =>
+    String(url).startsWith("https://raw.githubusercontent.com/");
   const ok = () => Response.json(good);
   const status = (code: number) => () => new Response("", { status: code });
 
@@ -55,13 +64,21 @@ describe("downloadGithubData", () => {
       () => Response.json({}),
       ok,
     );
-    expect(await downloadGithubData(options)).toEqual(good);
+    expect(await downloadGithubData(options)).toEqual({
+      data: good,
+      published: true,
+    });
     expect(options.fetch).toHaveBeenCalledTimes(4);
+    expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it("throws when GitHub stays unreachable or the file stays malformed", async () => {
-    await expect(downloadGithubData(answering(status(503)))).rejects.toThrow(
+  it("throws, without trying the seed, when GitHub stays unreachable or the file stays malformed", async () => {
+    const unreachable = answering(status(503));
+    await expect(downloadGithubData(unreachable)).rejects.toThrow(
       "Can't get GitHub data",
+    );
+    expect(unreachable.fetch.mock.calls.some(([url]) => isSeed(url))).toBe(
+      false,
     );
     await expect(
       downloadGithubData(answering(() => Response.json({ "o/repo": {} }))),
@@ -75,7 +92,20 @@ describe("downloadGithubData", () => {
     ).rejects.toThrow("Can't get GitHub data");
   });
 
-  it("resolves to undefined when nothing is published", async () => {
-    expect(await downloadGithubData(answering(status(404)))).toBeUndefined();
+  it("uses the last committed copy, with a warning, when nothing is published", async () => {
+    const fetch = vi.fn(async (url: unknown) =>
+      isSeed(url) ? ok() : status(404)(),
+    );
+    expect(await downloadGithubData({ fetch, retryDelayMs: 0 })).toEqual({
+      data: good,
+      published: false,
+    });
+    expect(console.warn).toHaveBeenCalledOnce();
+  });
+
+  it("throws when the last committed copy is gone too", async () => {
+    await expect(downloadGithubData(answering(status(404)))).rejects.toThrow(
+      "No GitHub data at",
+    );
   });
 });
