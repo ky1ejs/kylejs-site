@@ -2,11 +2,16 @@ import type { ProjectStatus } from "../design/components";
 
 /** Sections when /projects is grouped by status, in this order. */
 export const statusGroups: {
-  id: ProjectStatus;
+  id: ProjectStatus | "new";
   title: string;
   blurb: string;
 }[] = [
   { id: "active", title: "Active", blurb: "Commits in the last six months." },
+  {
+    id: "new",
+    title: "Just added",
+    blurb: "No GitHub data for these yet.",
+  },
   {
     id: "experiment",
     title: "Experiments",

@@ -33,3 +33,7 @@ export const RepoOnly: Story = {
     repo: "ky1ejs/orca",
   },
 };
+export const JustAdded: Story = {
+  name: "Just added, no status yet",
+  args: { status: undefined },
+};
