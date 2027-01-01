@@ -78,12 +78,14 @@ const defaults = {
   fetch: globalThis.fetch,
   check: checkGithubData,
   retryDelayMs: RETRY_DELAY_MS,
+  /** When the seed stops standing in for the published data. */
+  seedUntil: undefined as Date | undefined,
 };
 
 /**
- * The file at `url`, checked. Resolves to undefined when there is none (404),
- * and throws when it can't be downloaded or is malformed. Both are retried
- * first: replacing the published file leaves a moment with none.
+ * The file at `url`, checked. Resolves to undefined when there is none: every
+ * attempt got a 404. Throws when it can't be downloaded or is malformed. Both
+ * are retried first: replacing the published file leaves a moment with none.
  */
 async function download(
   url: string,
@@ -101,7 +103,7 @@ async function download(
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (res.ok) return check(await res.json());
-      failure = res.status === 404 ? undefined : `HTTP ${res.status}`;
+      if (res.status !== 404) failure = `HTTP ${res.status}`;
     } catch (error) {
       failure = error;
     }
@@ -112,8 +114,8 @@ async function download(
 
 /**
  * The published data, or the seed when nothing is published. Throws when
- * neither can be had, and when the published file is there but unreachable or
- * malformed: old data must not hide that.
+ * neither can be had, when the published file is there but unreachable or
+ * malformed, and after `seedUntil`: old data must not hide a fault.
  */
 export async function downloadGithubData(
   options: Partial<typeof defaults> = {},
@@ -121,6 +123,9 @@ export async function downloadGithubData(
   const settings = { ...defaults, ...options };
   const data = await download(GITHUB_DATA_URL, settings);
   if (data) return { data, published: true };
+  if (settings.seedUntil && settings.seedUntil < new Date()) {
+    throw new Error(`No GitHub data is published at ${GITHUB_DATA_URL}`);
+  }
   console.warn(
     "No GitHub data is published. Using the last copy committed to git, until the Update GitHub data workflow publishes some",
   );

@@ -54,6 +54,8 @@ describe("downloadGithubData", () => {
   };
   const isSeed = (url: unknown) =>
     String(url).startsWith("https://raw.githubusercontent.com/");
+  const triedSeed = ({ fetch }: ReturnType<typeof answering>) =>
+    fetch.mock.calls.some(([url]) => isSeed(url));
   const ok = () => Response.json(good);
   const status = (code: number) => () => new Response("", { status: code });
 
@@ -77,9 +79,13 @@ describe("downloadGithubData", () => {
     await expect(downloadGithubData(unreachable)).rejects.toThrow(
       "Can't get GitHub data",
     );
-    expect(unreachable.fetch.mock.calls.some(([url]) => isSeed(url))).toBe(
-      false,
+    expect(triedSeed(unreachable)).toBe(false);
+    // One 404 among other failures doesn't mean there is no file
+    const flaky = answering(status(503), status(503), status(404));
+    await expect(downloadGithubData(flaky)).rejects.toThrow(
+      "Can't get GitHub data",
     );
+    expect(triedSeed(flaky)).toBe(false);
     await expect(
       downloadGithubData(answering(() => Response.json({ "o/repo": {} }))),
     ).rejects.toThrow("Can't get GitHub data");
@@ -101,6 +107,14 @@ describe("downloadGithubData", () => {
       published: false,
     });
     expect(console.warn).toHaveBeenCalledOnce();
+  });
+
+  it("refuses the last committed copy once it is too old to use", async () => {
+    const options = answering(status(404));
+    await expect(
+      downloadGithubData({ ...options, seedUntil: new Date(0) }),
+    ).rejects.toThrow("No GitHub data is published");
+    expect(triedSeed(options)).toBe(false);
   });
 
   it("throws when the last committed copy is gone too", async () => {

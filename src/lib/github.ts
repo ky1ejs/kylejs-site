@@ -19,6 +19,11 @@ interface ProjectData {
 const MIN_STARS = 5;
 /** A project with no commit for this long shows as parked. */
 const PARKED_AFTER_DAYS = 183;
+/**
+ * From here a build with no published data fails rather than use the seed from
+ * 1 January 2027, whose projects would start to show as parked that summer.
+ */
+const SEED_UNTIL = new Date("2027-03-01T00:00:00Z");
 
 /** No commit in six months, or no commits at all. */
 function isQuiet(s: RepoStats, now: Date): boolean {
@@ -106,7 +111,8 @@ export function activityFrom(data: GithubData) {
 
 async function loadActivity() {
   try {
-    return activityFrom((await downloadGithubData()).data);
+    const { data } = await downloadGithubData({ seedUntil: SEED_UNTIL });
+    return activityFrom(data);
   } catch (error) {
     // A build without the data would show wrong statuses, so it fails and the
     // live site stays as it is. The dev server still has to work offline.
