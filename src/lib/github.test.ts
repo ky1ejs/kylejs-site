@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compareStats, metaFor, statusFor, type RepoStats } from "./github";
+import { activityFrom, compareStats, metaFor, statusFor } from "./github";
+import type { RepoStats } from "./github-data";
 
 const stats = (s: Partial<RepoStats>): RepoStats => ({
   stars: 0,
@@ -8,6 +9,7 @@ const stats = (s: Partial<RepoStats>): RepoStats => ({
   language: null,
   lastCommit: null,
   commits90d: 0,
+  usedBy: [],
   ...s,
 });
 const now = new Date("2026-11-10T00:00:00Z");
@@ -108,5 +110,29 @@ describe("metaFor", () => {
     ).toBe("Swift · 61★");
     expect(metaFor(stats({ language: "Go", stars: 4 }))).toBe("Go");
     expect(metaFor(stats({}))).toBeUndefined();
+  });
+});
+
+describe("activityFrom", () => {
+  const data = {
+    "o/private": stats({ lastCommit: new Date().toISOString() }),
+    "o/public": stats({ language: "Go", usedBy: ["o/private"] }),
+  };
+  const { displayStatus, lastCommitAt, repoMeta } = activityFrom(data);
+
+  it("reads a project's activityRepo before its repo, and its dependents", () => {
+    expect(displayStatus({ repo: "o/public" })).toBe("in-use");
+    expect(repoMeta({ repo: "o/public" })).toBe("Go");
+    const both = { repo: "o/public", activityRepo: "o/private" };
+    expect(displayStatus(both)).toBe("active");
+    expect(lastCommitAt(both)).toBe(data["o/private"].lastCommit);
+  });
+
+  it("gives a repo the data doesn't have yet no status but its frontmatter's", () => {
+    expect(displayStatus({ repo: "o/new" })).toBeUndefined();
+    expect(displayStatus({ repo: "o/new", status: "parked" })).toBe("parked");
+    expect(displayStatus({})).toBe("active");
+    expect(repoMeta({ repo: "o/new" })).toBeUndefined();
+    expect(lastCommitAt({ repo: "o/new" })).toBe("");
   });
 });

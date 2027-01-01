@@ -31,3 +31,6 @@ settings.local.json
 /storybook-static/
 /test-results/
 /playwright-report/
+
+# GitHub data fetched by hand (scripts/fetch-github-data.mjs)
+/github.json

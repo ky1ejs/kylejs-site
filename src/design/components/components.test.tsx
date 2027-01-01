@@ -255,6 +255,16 @@ describe("ProjectItem", () => {
     expect(out).toContain('<span class="ks-meta">Go · 12★</span>');
     expect(out).toContain("Parked");
   });
+
+  it("shows no pill, on a row or a card, until the status is known", () => {
+    for (const Component of [ProjectItem, ProjectCard]) {
+      const out = html(
+        <Component title="T" description="d" repo="ky1ejs/x" />,
+      );
+      expect(out).toContain("T</");
+      expect(out).not.toContain("ks-pill");
+    }
+  });
 });
 
 describe("ProjectCard", () => {

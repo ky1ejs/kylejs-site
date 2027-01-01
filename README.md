@@ -99,3 +99,22 @@ The workflow needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 repository secrets. Workers Builds' own preview builds are turned off: each one
 left a preview alias on the Worker that kept serving after its PR closed, and
 an alias can't be deleted.
+
+### GitHub data
+
+The project statuses and stats come from GitHub. `github-data.yaml` collects
+them every 6 hours, publishes them as one file on the
+[`github-data` release](https://github.com/ky1ejs/kylejs-site/releases/tag/github-data),
+and, when they changed, has Cloudflare rebuild `main` through a deploy hook.
+Builds download that file, so they need no GitHub token and nothing generated
+is committed. A build that can't get the file fails, and the live site stays as
+it was. Until March 2027, a build that finds no file published uses the last
+copy that was committed to git.
+[Decision 0003](docs/decisions/0003-github-data-outside-git.md) has the reasons.
+
+The workflow reads two repository secrets:
+
+| Secret | What it is |
+|---|---|
+| `GH_DATA_TOKEN` | Fine-grained token with read access to the private repos a project takes its stats from |
+| `CLOUDFLARE_DEPLOY_HOOK` | URL of a deploy hook for `main` (Workers & Pages → `kylejs-site` → Settings → Builds → Deploy Hooks) |
